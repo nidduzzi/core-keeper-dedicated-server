@@ -12,7 +12,6 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
-	"path/filepath"
 	"runtime"
 	"strconv"
 	"strings"
@@ -32,19 +31,16 @@ var upgrader = websocket.Upgrader{
 func main() {
 	defaultServerDir := "/server/game"
 	defaultDataDir := "/server/data"
-	defaultWebDir := "/server/web"
 	defaultUIDir := "/server/ui"
 	if runtime.GOOS == "windows" {
 		defaultServerDir = "./game"
 		defaultDataDir = "./data"
-		defaultWebDir = "./web"
 		defaultUIDir = "./ui"
 	}
 
 	serverDir := flag.String("server-dir", getEnv("GAME_PATH", defaultServerDir), "Path to Core Keeper game files")
 	dataDir := flag.String("data-dir", getEnv("DATA_PATH", defaultDataDir), "Path to server save and data files")
-	webDir := flag.String("web-dir", getEnv("WEB_DIR", defaultWebDir), "Path to Flutter Web frontend files")
-	uiDir := flag.String("ui-dir", getEnv("UI_DIR", defaultUIDir), "Path to the lightweight Alpine.js UI (served at /ui/)")
+	uiDir := flag.String("ui-dir", getEnv("UI_DIR", defaultUIDir), "Path to the lightweight Alpine.js UI (served at /ui/; / redirects there)")
 	webPort := flag.Int("port", getEnvInt("WEB_PORT", 8080), "Web manager listening port")
 	bindAddr := flag.String("bind", getEnv("BIND_ADDR", "127.0.0.1"), "Address the web manager listens on (127.0.0.1 = local only)")
 	adminPass := flag.String("admin-password", getEnv("ADMIN_PASSWORD", ""), "Panel password (user: admin). Auto-generated when binding to a non-loopback address")
@@ -1420,72 +1416,19 @@ func main() {
 		})
 	})
 
-	// Dedicated font handler: serve local font slices with aggressive caching; on cache-miss, optionally proxy and cache from gstatic
-	mux.HandleFunc("/fonts/", func(w http.ResponseWriter, r *http.Request) {
-		cleanPath := filepath.Clean(r.URL.Path)
-		targetPath := filepath.Join(*webDir, cleanPath)
-		if fi, err := os.Stat(targetPath); err == nil && !fi.IsDir() {
-			w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-			if strings.HasSuffix(cleanPath, ".woff2") {
-				w.Header().Set("Content-Type", "font/woff2")
-			}
-			http.ServeFile(w, r, targetPath)
-			return
-		}
-
-		// If not locally present, attempt upstream fetch from Google Fonts CDN
-		subPath := strings.TrimPrefix(cleanPath, "/fonts/")
-		upstreamURL := "https://fonts.gstatic.com/" + subPath
-		client := &http.Client{Timeout: 4 * time.Second}
-		resp, err := client.Get(upstreamURL)
-		if err == nil && resp.StatusCode == http.StatusOK {
-			defer resp.Body.Close()
-			_ = os.MkdirAll(filepath.Dir(targetPath), 0755)
-			data, readErr := io.ReadAll(resp.Body)
-			if readErr == nil && len(data) > 0 {
-				_ = os.WriteFile(targetPath, data, 0644)
-				w.Header().Set("Cache-Control", "public, max-age=31536000, immutable")
-				w.Header().Set("Content-Type", "font/woff2")
-				w.WriteHeader(http.StatusOK)
-				_, _ = w.Write(data)
-				return
-			}
-		}
-
-		// Font genuinely unavailable: return 404 with cache header so browser doesn't spam retries
-		w.Header().Set("Cache-Control", "public, max-age=3600")
-		http.NotFound(w, r)
-	})
-
 	// Lightweight Alpine.js UI (plain files, no build step) at /ui/
 	mux.HandleFunc("/ui", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/ui/", http.StatusMovedPermanently)
 	})
 	mux.Handle("/ui/", uiHandler(*uiDir))
 
-	// Static SPA handler for Flutter Web with safe asset routing
-	fileServer := http.FileServer(http.Dir(*webDir))
+	// The panel lives at /ui/; the bare root just points there. Everything else is a 404.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		if strings.HasPrefix(r.URL.Path, "/api") {
-			http.NotFound(w, r)
+		if r.URL.Path == "/" {
+			http.Redirect(w, r, "/ui/", http.StatusFound)
 			return
 		}
-		cleanPath := filepath.Clean(r.URL.Path)
-		targetPath := filepath.Join(*webDir, cleanPath)
-		if fi, err := os.Stat(targetPath); err == nil && !fi.IsDir() {
-			fileServer.ServeHTTP(w, r)
-			return
-		}
-		// Asset / font / binary missing: return 404, never serve index.html
-		if strings.HasPrefix(cleanPath, "/fonts") ||
-			strings.HasPrefix(cleanPath, "/canvaskit") ||
-			strings.HasPrefix(cleanPath, "/assets") ||
-			filepath.Ext(cleanPath) != "" {
-			http.NotFound(w, r)
-			return
-		}
-		// SPA routing fallback
-		http.ServeFile(w, r, filepath.Join(*webDir, "index.html"))
+		http.NotFound(w, r)
 	})
 
 	// Unauthenticated liveness probe for container healthchecks
@@ -1514,7 +1457,7 @@ func main() {
 	signal.Notify(stopChan, os.Interrupt, syscall.SIGTERM)
 
 	go func() {
-		log.Printf("[Manager] Core Keeper Web Management Server listening on %s (WebDir: %s)", addr, *webDir)
+		log.Printf("[Manager] Core Keeper Web Management Server listening on %s (UI: %s)", addr, *uiDir)
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("[Manager] Listen error: %v", err)
 		}

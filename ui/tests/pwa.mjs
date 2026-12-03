@@ -10,6 +10,9 @@ page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') 
 let failed = 0;
 const ok = (name, cond, extra = '') => { if (!cond) failed++; console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : '')); };
 
+const root = await page.request.get(new URL('/', base).href, { maxRedirects: 0 });
+ok('/ redirects to the UI', root.status() === 302 && root.headers()['location'] === '/ui/');
+ok('old Flutter paths are gone', (await page.request.get(new URL('/main.dart.js', base).href)).status() === 404);
 const res = await page.goto(base);
 await page.waitForFunction(() => window.Alpine?.store('i18n').ready);
 const csp = res.headers()['content-security-policy'] || '';

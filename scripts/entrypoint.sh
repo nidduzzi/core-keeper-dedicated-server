@@ -7,13 +7,12 @@ echo "=========================================================="
 
 GAME_PATH="${GAME_PATH:-/server/game}"
 DATA_PATH="${DATA_PATH:-/server/data}"
-WEB_DIR="${WEB_DIR:-/server/web}"
 WEB_PORT="${WEB_PORT:-8080}"
 NETWORK_MODE="${NETWORK_MODE:-sdr}"
 AUTO_UPDATE="${AUTO_UPDATE:-true}"
 AUTO_START="${AUTO_START:-true}"
 
-export GAME_PATH DATA_PATH WEB_DIR WEB_PORT NETWORK_MODE AUTO_UPDATE AUTO_START
+export GAME_PATH DATA_PATH WEB_PORT NETWORK_MODE AUTO_UPDATE AUTO_START
 
 # The image runs as the non-root "steam" user; directories are created and chowned at build time.
 # /tmp/.X11-unix is prepared at build time too, so failures here are harmless.
@@ -74,14 +73,12 @@ if [ "$(id -u)" = "0" ]; then
     runuser -u steam -m -- env HOME=/home/steam USER=steam DISPLAY=:99 /usr/local/bin/corekeeper-manager \
         --server-dir="$GAME_PATH" \
         --data-dir="$DATA_PATH" \
-        --web-dir="$WEB_DIR" \
         --port="$WEB_PORT" &
     MANAGER_PID=$!
 else
     env HOME=/home/steam USER=steam DISPLAY=:99 /usr/local/bin/corekeeper-manager \
         --server-dir="$GAME_PATH" \
         --data-dir="$DATA_PATH" \
-        --web-dir="$WEB_DIR" \
         --port="$WEB_PORT" &
     MANAGER_PID=$!
 fi
