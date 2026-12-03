@@ -410,7 +410,9 @@ func main() {
 		case http.MethodGet:
 			writeJSON(w, runtime.ConfigMgr.Get())
 		case http.MethodPut, http.MethodPost:
-			var cfg ServerConfig
+			// Start from the current config so fields the request omits (e.g. the Mod.io key, Discord
+			// settings) keep their value instead of being reset to zero.
+			cfg := runtime.ConfigMgr.Get().Clone()
 			if err := json.NewDecoder(r.Body).Decode(&cfg); err != nil {
 				http.Error(w, "Invalid JSON: "+err.Error(), http.StatusBadRequest)
 				return

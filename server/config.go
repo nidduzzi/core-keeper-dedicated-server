@@ -170,6 +170,19 @@ func (cm *ConfigManager) Get() ServerConfig {
 	return cm.config
 }
 
+// Clone returns a copy that shares no mutable state with the original (the Discord message map is
+// copied), so it can be decoded into without touching the live config.
+func (c ServerConfig) Clone() ServerConfig {
+	out := c
+	if c.Discord.Messages != nil {
+		out.Discord.Messages = make(map[string]DiscordMessageTemplate, len(c.Discord.Messages))
+		for k, v := range c.Discord.Messages {
+			out.Discord.Messages[k] = v
+		}
+	}
+	return out
+}
+
 func (cm *ConfigManager) Update(newCfg ServerConfig) error {
 	cm.mu.Lock()
 	defer cm.mu.Unlock()
