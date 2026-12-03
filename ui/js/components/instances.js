@@ -1,4 +1,5 @@
 import { api } from '../api.js';
+import { t } from '../i18n.js';
 
 const blank = () => ({ name: '', networkMode: 'sdr', port: 27015, password: '', worldIndex: 0, worldName: '', maxPlayers: 10 });
 
@@ -15,7 +16,7 @@ export default () => ({
 
   async create() {
     this.formError = '';
-    if (!this.form.name.trim()) { this.formError = 'Name is required'; return; }
+    if (!this.form.name.trim()) { this.formError = t('uiNameRequired'); return; }
     this.creating = true;
     try {
       const body = { ...this.form, name: this.form.name.trim(), worldName: this.form.worldName.trim() || this.form.name.trim() };

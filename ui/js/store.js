@@ -2,6 +2,11 @@ import { api } from './api.js';
 import { uptime } from './format.js';
 import { t } from './i18n.js';
 
+const STATES = ['running', 'stopped', 'starting', 'stopping', 'updating'];
+const STATE_KEYS = { running: 'instanceRunning', stopped: 'instanceStopped', starting: 'instanceStarting', stopping: 'instanceStopping', updating: 'updating' };
+export const statusLabel = (st) => (STATES.includes(st) ? t(STATE_KEYS[st]) : t('uiStatusUnknown'));
+export const modeLabel = (mode, port) => (mode === 'direct' ? t('uiModeDirect', { port }) : t('uiModeSdr'));
+
 const STORAGE_KEY = 'ck.currentInstance';
 const ROUTES = ['dashboard', 'instances', 'console'];
 
@@ -55,11 +60,11 @@ export function registerStore(Alpine) {
       return this.instances.map((i) => ({
         ...i,
         statusClass: 'badge badge-' + (i.status || 'unknown'),
-        statusText: t('status.' + (i.status || 'unknown')),
-        modeText: i.networkMode === 'direct' ? 'Direct :' + i.port : 'Steam relay',
+        statusText: statusLabel(i.status),
+        modeText: modeLabel(i.networkMode, i.port),
         uptimeText: i.status === 'running' ? uptime(i.uptimeSec) : '-',
         rowClass: i.id === this.currentId ? 'row row-current' : 'row',
-        selectText: i.id === this.currentId ? t('common.selected') : t('common.select'),
+        selectText: i.id === this.currentId ? t('currentManaging') : t('switchInstance'),
         isCurrent: i.id === this.currentId,
         canStart: i.status === 'stopped',
         canStop: i.status === 'running' || i.status === 'starting',

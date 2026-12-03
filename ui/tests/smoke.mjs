@@ -14,7 +14,7 @@ const ok = (name, cond, extra = '') => console.log((cond ? 'PASS ' : 'FAIL ') + 
 await page.goto(base);
 await page.waitForSelector('.sidebar a');
 ok('title', (await page.title()) === 'Core Keeper Manager');
-ok('nav highlights dashboard', (await page.locator('.sidebar a.active').innerText()) === 'Dashboard');
+ok('nav highlights dashboard', (await page.locator('.sidebar a.active').innerText()) === 'Overview');
 await page.waitForFunction(() => window.Alpine && window.Alpine.store('app').loaded);
 ok('empty state shown', await page.locator('text=No instances yet').isVisible());
 

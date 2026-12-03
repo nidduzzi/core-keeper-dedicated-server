@@ -1,5 +1,6 @@
 import { wsUrl } from '../api.js';
 import { lineClass } from '../format.js';
+import { t } from '../i18n.js';
 
 const MAX_LINES = 3000;
 
@@ -17,9 +18,9 @@ export default () => ({
 
   get visible() { return this.$store.app.route === 'console'; },
   get hasInstance() { return !!this.$store.app.currentId; },
-  get stateText() { return this.connected ? 'Live' : (this.hasInstance ? 'Connecting...' : 'No instance'); },
+  get stateText() { return this.connected ? t('uiLive') : (this.hasInstance ? t('uiConnecting') : t('uiNoInstance')); },
   get stateClass() { return this.connected ? 'badge badge-running' : 'badge badge-stopped'; },
-  get pauseText() { return this.paused ? 'Resume scroll' : 'Pause scroll'; },
+  get pauseText() { return this.paused ? t('uiResumeScroll') : t('pauseScroll'); },
 
   init() {
     this.$watch('visible', (v) => (v ? this.connect() : this.disconnect()));

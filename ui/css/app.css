@@ -70,3 +70,9 @@ tr:last-child td { border-bottom: 0; } .row-current { background: color-mix(in s
   .brand { margin: 0 12px 0 0; }
   main { padding: 16px; } .console-section { height: calc(100vh - 110px); }
 }
+
+/* Language picker, pinned to the bottom of the sidebar (inline on narrow screens) */
+.lang { margin-top: auto; display: block; }
+.lang select { width: 100%; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 720px) { .lang { margin: 0 0 0 auto; } .lang select { width: auto; } }
