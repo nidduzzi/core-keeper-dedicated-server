@@ -825,9 +825,13 @@ func (im *InstanceManager) DeleteInstance(id string) error {
 
 	_ = im.persistRegistryLocked()
 
-	// Clean up instance data and runtime sandbox
-	_ = os.RemoveAll(runtime.DataDir)
+	// Clean up runtime sandbox (scratch space only)
 	_ = os.RemoveAll(filepath.Join(im.runSandboxesDir, id))
+
+	// Instance data (worlds, config) is moved to <data>/.trash, not deleted.
+	if err := moveToTrash(filepath.Join(im.baseDataDir, ".trash"), runtime.DataDir); err != nil {
+		return err
+	}
 
 	return nil
 }

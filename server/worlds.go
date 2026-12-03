@@ -548,7 +548,7 @@ func (wm *WorldManager) DeleteWorld(index int, activeWorldIndex int) error {
 		for _, entry := range entries {
 			fname := entry.Name()
 			if strings.HasPrefix(fname, prefix) {
-				_ = os.Remove(filepath.Join(worldsDir, fname))
+				_ = moveToTrash(filepath.Join(wm.dataPath, ".trash"), filepath.Join(worldsDir, fname))
 			}
 		}
 	}
