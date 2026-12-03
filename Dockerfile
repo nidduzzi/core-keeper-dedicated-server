@@ -94,7 +94,7 @@ ENV WEB_DIR=/server/web UI_DIR=/server/ui WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UP
 ENV BIND_ADDR=0.0.0.0
 COPY --from=web-builder --chown=steam:steam /app/web/build/web /server/web
 # Lightweight Alpine.js UI served at /ui/: our static files plus the two checked, self-contained vendor files
-COPY --chown=steam:steam ui/index.html /server/ui/index.html
+COPY --chown=steam:steam ui/index.html ui/icon.svg ui/manifest.webmanifest /server/ui/
 COPY --chown=steam:steam ui/css /server/ui/css
 COPY --chown=steam:steam ui/js /server/ui/js
 COPY --chown=steam:steam ui/locales /server/ui/locales
