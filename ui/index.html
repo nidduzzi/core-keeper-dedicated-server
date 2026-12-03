@@ -60,49 +60,8 @@
       </div>
     </section>
 
-    <!-- Instances -->
-    <section x-data="instances" x-cloak x-show="visible" aria-labelledby="h-inst">
-      <h1 id="h-inst" x-t="instancesTitle"></h1>
-      <div class="card flush">
-        <table>
-          <thead><tr><th x-t="uiColName"></th><th x-t="metricStatus"></th><th x-t="uiWorld"></th><th x-t="networkConnectionMode"></th><th x-t="specUptime"></th><th></th></tr></thead>
-          <tbody>
-            <template x-for="i in $store.app.viewInstances" :key="i.id">
-              <tr :class="i.rowClass">
-                <td x-text="i.name"></td>
-                <td><span :class="i.statusClass" x-text="i.statusText"></span></td>
-                <td x-text="i.worldName"></td>
-                <td x-text="i.modeText"></td>
-                <td x-text="i.uptimeText"></td>
-                <td class="row-actions">
-                  <button class="btn btn-small" @click="select(i.id)" :disabled="i.isCurrent" x-text="i.selectText"></button>
-                  <button class="btn btn-small" @click="start(i.id)" :disabled="!i.canStart" x-t="startServer"></button>
-                  <button class="btn btn-small" @click="stop(i.id)" :disabled="!i.canStop" x-t="stopServer"></button>
-                </td>
-              </tr>
-            </template>
-          </tbody>
-        </table>
-      </div>
-
-      <h2 x-t="newInstance"></h2>
-      <form class="card form" @submit.prevent="create">
-        <label><span x-t="instanceName"></span> <input x-model="form.name" required maxlength="40"></label>
-        <label><span x-t="uiWorldName"></span> <input x-model="form.worldName" maxlength="40" x-t:placeholder="uiSameAsName"></label>
-        <label><span x-t="uiWorldSlot"></span> <input type="number" min="0" max="29" x-model.number="form.worldIndex"></label>
-        <label><span x-t="maxPlayers"></span> <input type="number" min="1" max="100" x-model.number="form.maxPlayers"></label>
-        <label><span x-t="networkConnectionMode"></span>
-          <select x-model="form.networkMode">
-            <option value="sdr" x-t="uiNetSdr"></option>
-            <option value="direct" x-t="uiNetDirect"></option>
-          </select>
-        </label>
-        <label x-show="isDirect"><span x-t="specPort"></span> <input type="number" min="1024" max="65535" x-model.number="form.port"></label>
-        <label x-show="isDirect"><span x-t="uiPassword"></span> <input x-model="form.password" autocomplete="off"></label>
-        <p class="banner banner-error" x-cloak x-show="formError" x-text="formError"></p>
-        <div class="actions"><button class="btn btn-primary" :disabled="creating" x-t="create"></button></div>
-      </form>
-    </section>
+    <!-- Instances (views/instances.html, loaded on first visit) -->
+    <div x-data="lazyView('instances')" x-cloak x-show="visible"></div>
 
     <!-- Console (views/console.html, loaded on first visit) -->
     <div x-data="lazyView('console')" x-cloak x-show="visible"></div>

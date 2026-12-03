@@ -101,3 +101,9 @@ tr:last-child td { border-bottom: 0; } .row-current { background: color-mix(in s
 dialog { background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; max-width: min(480px, calc(100vw - 32px)); }
 dialog::backdrop { background: rgb(0 0 0 / .5); }
 dialog h2 { margin-top: 0; } dialog .actions { justify-content: flex-end; }
+
+.pill-static { font-size: .72rem; padding: 0 8px; border-radius: 999px; border: 1px solid var(--warn); color: var(--warn); margin-left: 6px; }
+.btn-danger-text { color: var(--bad); }
+.form-dialog { grid-template-columns: 1fr; min-width: min(380px, 80vw); }
+.form .hint { margin: -6px 0 0; font-size: .78rem; color: var(--muted); }
+.form label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }

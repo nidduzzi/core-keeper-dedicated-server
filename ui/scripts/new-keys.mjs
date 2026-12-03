@@ -28,5 +28,6 @@ export default {
   uiThemeDark: { en: 'Theme: dark', zh: '主题：深色' },
   uiDismiss: { en: 'Dismiss', zh: '关闭' },
   uiViewLoadFailed: { en: 'Could not load this page', zh: '无法加载此页面' },
+  uiDeleteTrashNote: { en: '"{name}" will be removed from the list. Its worlds and settings are moved to the .trash folder in the data directory, not deleted, so they can be recovered by hand.', zh: '“{name}”将从列表中移除。其世界和设置会被移到数据目录下的 .trash 文件夹，而不是直接删除，可手动恢复。' },
   uiMainNav: { en: 'Main', zh: '主导航' },
 };

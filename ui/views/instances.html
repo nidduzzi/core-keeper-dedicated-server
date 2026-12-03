@@ -1,0 +1,66 @@
+<section x-data="instances" x-cloak x-show="visible" aria-labelledby="h-inst">
+  <h1 id="h-inst" x-t="instancesTitle"></h1>
+  <div class="card flush">
+    <table>
+      <thead><tr><th x-t="uiColName"></th><th x-t="metricStatus"></th><th x-t="uiWorld"></th><th x-t="networkConnectionMode"></th><th x-t="specUptime"></th><th></th></tr></thead>
+      <tbody>
+        <template x-for="i in rows" :key="i.id">
+          <tr :class="i.rowClass">
+            <td><span x-text="i.name"></span> <span class="pill-static" x-cloak x-show="i.restartRequired" x-t="instanceRestartRequired"></span></td>
+            <td><span :class="i.statusClass" x-text="i.statusText"></span></td>
+            <td x-text="i.worldName"></td>
+            <td x-text="i.modeText"></td>
+            <td x-text="i.uptimeText"></td>
+            <td class="row-actions">
+              <button class="btn btn-small" @click="select(i.id)" :disabled="i.isCurrent" x-text="i.selectText"></button>
+              <button class="btn btn-small" @click="start(i.id)" :disabled="!i.canStart" x-t="startServer"></button>
+              <button class="btn btn-small" @click="restart(i.id)" :disabled="!i.canRestart" x-t="restartServer"></button>
+              <button class="btn btn-small" @click="stop(i.id)" :disabled="!i.canStop" x-t="stopServer"></button>
+              <button class="btn btn-small" @click="openEdit(i)" x-t="edit"></button>
+              <button class="btn btn-small btn-danger-text" @click="remove(i)" :disabled="!i.canDelete" :title="i.deleteTitle" x-t="delete"></button>
+            </td>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 x-t="newInstance"></h2>
+  <form class="card form" @submit.prevent="create">
+    <label><span x-t="instanceName"></span> <input x-model="form.name" required maxlength="40"></label>
+    <label><span x-t="uiWorldName"></span> <input x-model="form.worldName" maxlength="40" x-t:placeholder="uiSameAsName"></label>
+    <label><span x-t="uiWorldSlot"></span> <input type="number" min="0" max="29" x-model.number="form.worldIndex"></label>
+    <label><span x-t="maxPlayers"></span> <input type="number" min="1" max="100" x-model.number="form.maxPlayers"></label>
+    <label><span x-t="networkConnectionMode"></span>
+      <select x-model="form.networkMode">
+        <option value="sdr" x-t="uiNetSdr"></option>
+        <option value="direct" x-t="uiNetDirect"></option>
+      </select>
+    </label>
+    <label x-show="isDirect"><span x-t="specPort"></span> <input type="number" min="1024" max="65535" x-model.number="form.port"></label>
+    <label x-show="isDirect"><span x-t="uiPassword"></span> <input x-model="form.password" autocomplete="off"></label>
+    <p class="banner banner-error" x-cloak x-show="formError" x-text="formError"></p>
+    <div class="actions"><button class="btn btn-primary" :disabled="creating" x-t="create"></button></div>
+  </form>
+
+  <dialog x-ref="editDlg" aria-labelledby="ei-title" @cancel.prevent="closeEdit">
+    <h2 id="ei-title" x-t="editInstance"></h2>
+    <form class="form form-dialog" @submit.prevent="saveEdit">
+      <label><span x-t="instanceName"></span> <input x-model="edit.name" required maxlength="40"></label>
+      <label><span x-t="networkConnectionMode"></span>
+        <select x-model="edit.networkMode">
+          <option value="sdr" x-t="uiNetSdr"></option>
+          <option value="direct" x-t="uiNetDirect"></option>
+        </select>
+      </label>
+      <label><span x-t="serverPort"></span> <input type="number" min="1024" max="65535" x-model.number="edit.port"></label>
+      <p class="hint" x-t="portSpacingHint"></p>
+      <label><span x-t="maxPlayers"></span> <input type="number" min="1" max="100" x-model.number="edit.maxPlayers"></label>
+      <label><span x-t="serverPasswordOptional"></span> <input x-model="edit.password" autocomplete="off"></label>
+      <p class="hint" x-t="directOnlyHint"></p>
+      <label class="check"><input type="checkbox" x-model="edit.autoStart"> <span x-t="autoStartOnBoot"></span></label>
+      <p class="banner banner-error" x-cloak x-show="editError" x-text="editError"></p>
+      <div class="actions"><button type="button" class="btn" @click="closeEdit" x-t="cancel"></button><button class="btn btn-primary" :disabled="saving" x-t="save"></button></div>
+    </form>
+  </dialog>
+</section>

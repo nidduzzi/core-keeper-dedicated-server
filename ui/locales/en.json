@@ -361,5 +361,6 @@
   "uiThemeLight": "Theme: light",
   "uiThemeDark": "Theme: dark",
   "uiDismiss": "Dismiss",
-  "uiViewLoadFailed": "Could not load this page"
+  "uiViewLoadFailed": "Could not load this page",
+  "uiDeleteTrashNote": "\"{name}\" will be removed from the list. Its worlds and settings are moved to the .trash folder in the data directory, not deleted, so they can be recovered by hand."
 }

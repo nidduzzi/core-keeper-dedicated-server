@@ -361,5 +361,6 @@
   "uiThemeLight": "主题：浅色",
   "uiThemeDark": "主题：深色",
   "uiDismiss": "关闭",
-  "uiViewLoadFailed": "无法加载此页面"
+  "uiViewLoadFailed": "无法加载此页面",
+  "uiDeleteTrashNote": "“{name}”将从列表中移除。其世界和设置会被移到数据目录下的 .trash 文件夹，而不是直接删除，可手动恢复。"
 }
