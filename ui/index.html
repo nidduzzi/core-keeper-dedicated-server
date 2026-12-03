@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Core Keeper Manager</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 16 16%27%3E%3Crect width=%2716%27 height=%2716%27 rx=%273%27 fill=%27%23b45f06%27/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/app.css">
+  <!-- Order matters: main.js must run before Alpine so its alpine:init listener is in place. -->
+  <script type="module" src="js/main.js"></script>
+  <script defer src="vendor/alpine-csp-3.17.6.min.js"></script>
+</head>
+<body>
+<div class="layout">
+  <nav class="sidebar" aria-label="Main" x-data="nav">
+    <div class="brand">Core Keeper</div>
+    <a href="#/dashboard" :class="dashClass" :aria-current="dashCurrent">Dashboard</a>
+    <a href="#/instances" :class="instClass" :aria-current="instCurrent">Instances</a>
+    <a href="#/console" :class="consoleClass" :aria-current="consoleCurrent">Console</a>
+  </nav>
+
+  <main>
+    <p class="banner banner-error" x-data x-cloak x-show="$store.app.error" x-text="$store.app.error"></p>
+
+    <!-- Dashboard -->
+    <section x-data="dashboard" x-cloak x-show="visible" aria-labelledby="h-dash">
+      <h1 id="h-dash">Dashboard</h1>
+      <p class="muted" x-data x-cloak x-show="$store.app.noInstances">No instances yet. Create one on the Instances page.</p>
+      <div class="card" x-show="$store.app.hasInstances">
+        <div class="card-head">
+          <h2 x-text="instanceName"></h2>
+          <span :class="statusClass" x-text="statusText"></span>
+        </div>
+        <p class="banner banner-warn" x-cloak x-show="restartRequired">Settings changed: restart the server to apply them.</p>
+        <dl class="facts">
+          <div><dt>World</dt><dd x-text="worldName"></dd></div>
+          <div><dt>Network</dt><dd x-text="modeText"></dd></div>
+          <div><dt>Game ID</dt><dd class="mono" x-text="gameId"></dd></div>
+          <div><dt>Uptime</dt><dd x-text="uptimeText"></dd></div>
+          <div><dt>Players</dt><dd x-text="playersText"></dd></div>
+          <div><dt>PID</dt><dd x-text="pidText"></dd></div>
+        </dl>
+        <div class="actions">
+          <button class="btn btn-primary" @click="start" :disabled="cantStart">Start</button>
+          <button class="btn" @click="stop" :disabled="cantStop">Stop</button>
+          <button class="btn" @click="restart" :disabled="cantRestart">Restart</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Instances -->
+    <section x-data="instances" x-cloak x-show="visible" aria-labelledby="h-inst">
+      <h1 id="h-inst">Instances</h1>
+      <div class="card flush">
+        <table>
+          <thead><tr><th>Name</th><th>Status</th><th>World</th><th>Network</th><th>Uptime</th><th></th></tr></thead>
+          <tbody>
+            <template x-for="i in $store.app.viewInstances" :key="i.id">
+              <tr :class="i.rowClass">
+                <td x-text="i.name"></td>
+                <td><span :class="i.statusClass" x-text="i.statusText"></span></td>
+                <td x-text="i.worldName"></td>
+                <td x-text="i.modeText"></td>
+                <td x-text="i.uptimeText"></td>
+                <td class="row-actions">
+                  <button class="btn btn-small" @click="select(i.id)" :disabled="i.isCurrent" x-text="i.selectText"></button>
+                  <button class="btn btn-small" @click="start(i.id)" :disabled="!i.canStart">Start</button>
+                  <button class="btn btn-small" @click="stop(i.id)" :disabled="!i.canStop">Stop</button>
+                </td>
+              </tr>
+            </template>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>New instance</h2>
+      <form class="card form" @submit.prevent="create">
+        <label>Name <input x-model="form.name" required maxlength="40"></label>
+        <label>World name <input x-model="form.worldName" maxlength="40" placeholder="same as name"></label>
+        <label>World slot (0-29) <input type="number" min="0" max="29" x-model.number="form.worldIndex"></label>
+        <label>Max players <input type="number" min="1" max="100" x-model.number="form.maxPlayers"></label>
+        <label>Network
+          <select x-model="form.networkMode">
+            <option value="sdr">Steam relay (Game ID)</option>
+            <option value="direct">Direct (IP + port)</option>
+          </select>
+        </label>
+        <label x-show="isDirect">Port <input type="number" min="1024" max="65535" x-model.number="form.port"></label>
+        <label x-show="isDirect">Password <input x-model="form.password" autocomplete="off"></label>
+        <p class="banner banner-error" x-cloak x-show="formError" x-text="formError"></p>
+        <div class="actions"><button class="btn btn-primary" :disabled="creating">Create</button></div>
+      </form>
+    </section>
+
+    <!-- Console -->
+    <section x-data="consoleView" x-cloak x-show="visible" aria-labelledby="h-con" class="console-section">
+      <div class="card-head">
+        <h1 id="h-con">Console</h1>
+        <span :class="stateClass" x-text="stateText"></span>
+        <span class="spacer"></span>
+        <button class="btn btn-small" @click="togglePause" x-text="pauseText"></button>
+        <button class="btn btn-small" @click="clear">Clear</button>
+        <button class="btn btn-small" @click="download">Download</button>
+      </div>
+      <div class="console mono" x-ref="log" role="log" aria-live="off" tabindex="0"></div>
+    </section>
+  </main>
+</div>
+</body>
+</html>

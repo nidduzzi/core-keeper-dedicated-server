@@ -78,11 +78,13 @@ COPY --chmod=0755 scripts/headless-entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # ---------------------------------------------------------------- variant: gui
 FROM base AS gui
-ENV WEB_DIR=/server/web WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UPDATE=true AUTO_START=true
+ENV WEB_DIR=/server/web UI_DIR=/server/ui WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UPDATE=true AUTO_START=true
 # Listen on all interfaces inside the container; publish the port on 127.0.0.1 only (see docker-compose.yml).
 # A panel password (user: admin) is generated into $DATA_PATH/.admin_password unless ADMIN_PASSWORD is set.
 ENV BIND_ADDR=0.0.0.0
 COPY --from=web-builder --chown=steam:steam /app/web/build/web /server/web
+# Lightweight Alpine.js UI (no build step), served at /ui/
+COPY --chown=steam:steam ui/ /server/ui
 COPY --from=go-builder --chmod=0755 /app/server/corekeeper-manager /usr/local/bin/corekeeper-manager
 COPY --chmod=0755 scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
 EXPOSE 8080/tcp

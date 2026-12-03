@@ -33,15 +33,18 @@ func main() {
 	defaultServerDir := "/server/game"
 	defaultDataDir := "/server/data"
 	defaultWebDir := "/server/web"
+	defaultUIDir := "/server/ui"
 	if runtime.GOOS == "windows" {
 		defaultServerDir = "./game"
 		defaultDataDir = "./data"
 		defaultWebDir = "./web"
+		defaultUIDir = "./ui"
 	}
 
 	serverDir := flag.String("server-dir", getEnv("GAME_PATH", defaultServerDir), "Path to Core Keeper game files")
 	dataDir := flag.String("data-dir", getEnv("DATA_PATH", defaultDataDir), "Path to server save and data files")
 	webDir := flag.String("web-dir", getEnv("WEB_DIR", defaultWebDir), "Path to Flutter Web frontend files")
+	uiDir := flag.String("ui-dir", getEnv("UI_DIR", defaultUIDir), "Path to the lightweight Alpine.js UI (served at /ui/)")
 	webPort := flag.Int("port", getEnvInt("WEB_PORT", 8080), "Web manager listening port")
 	bindAddr := flag.String("bind", getEnv("BIND_ADDR", "127.0.0.1"), "Address the web manager listens on (127.0.0.1 = local only)")
 	adminPass := flag.String("admin-password", getEnv("ADMIN_PASSWORD", ""), "Panel password (user: admin). Auto-generated when binding to a non-loopback address")
@@ -1443,6 +1446,12 @@ func main() {
 		w.Header().Set("Cache-Control", "public, max-age=3600")
 		http.NotFound(w, r)
 	})
+
+	// Lightweight Alpine.js UI (plain files, no build step) at /ui/
+	mux.HandleFunc("/ui", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, "/ui/", http.StatusMovedPermanently)
+	})
+	mux.Handle("/ui/", http.StripPrefix("/ui/", http.FileServer(http.Dir(*uiDir))))
 
 	// Static SPA handler for Flutter Web with safe asset routing
 	fileServer := http.FileServer(http.Dir(*webDir))

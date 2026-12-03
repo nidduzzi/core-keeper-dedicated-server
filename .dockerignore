@@ -9,3 +9,4 @@ web/build
 server/corekeeper-manager
 *.log
 
+ui/tests

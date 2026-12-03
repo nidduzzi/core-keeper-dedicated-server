@@ -1,0 +1,76 @@
+import { chromium } from 'playwright-core';
+// Browser smoke test for the Alpine UI. Usage:
+//   npm i playwright-core && BASE=http://127.0.0.1:8080/ui/ PASS=secret CHROME=/usr/bin/chromium node ui/tests/smoke.mjs
+// Run it against a manager with NO instances yet (it creates one named 'alpha').
+const base = process.env.BASE || 'http://127.0.0.1:18090/ui/';
+const browser = await chromium.launch({ executablePath: process.env.CHROME || '/usr/bin/chromium-browser', headless: true, args: ['--no-sandbox'] });
+const ctx = await browser.newContext({ httpCredentials: { username: 'admin', password: process.env.PASS || 'testpw' }, viewport: { width: 1100, height: 760 } });
+const page = await ctx.newPage();
+const errors = [];
+page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(m.type() + ': ' + m.text()); });
+const ok = (name, cond, extra = '') => console.log((cond ? 'PASS ' : 'FAIL ') + name + (extra ? '  ' + extra : ''));
+
+await page.goto(base);
+await page.waitForSelector('.sidebar a');
+ok('title', (await page.title()) === 'Core Keeper Manager');
+ok('nav highlights dashboard', (await page.locator('.sidebar a.active').innerText()) === 'Dashboard');
+await page.waitForFunction(() => window.Alpine && window.Alpine.store('app').loaded);
+ok('empty state shown', await page.locator('text=No instances yet').isVisible());
+
+// create an instance through the form
+await page.click('a[href="#/instances"]');
+await page.waitForSelector('h1#h-inst', { state: 'visible' });
+ok('route -> instances', true);
+await page.waitForFunction(() => document.querySelector('.sidebar a.active')?.textContent === 'Instances');
+ok('nav follows route', true);
+const portField = page.locator('label:has(input[min="1024"])');
+ok('direct-only fields hidden', !(await portField.isVisible()));
+await page.selectOption('form select', 'direct');
+await portField.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
+ok('direct-only fields shown', await portField.isVisible());
+await page.fill('input[maxlength="40"] >> nth=0', 'alpha');
+await page.click('form button.btn-primary');
+await page.waitForSelector('tbody tr');
+ok('instance row appears', (await page.locator('tbody tr td').first().innerText()) === 'alpha');
+ok('status badge', (await page.locator('tbody .badge').first().innerText()) === 'Stopped');
+ok('row marked current', await page.locator('tr.row-current').count() === 1);
+ok('select button disabled for current', await page.locator('tbody .btn-small >> nth=0').isDisabled());
+
+// dashboard reflects it
+await page.click('a[href="#/dashboard"]');
+await page.waitForSelector('.card-head h2');
+ok('dashboard shows instance', (await page.locator('.card-head h2').innerText()) === 'alpha');
+ok('start enabled, stop disabled', !(await page.locator('button:has-text("Start")').first().isDisabled()) && await page.locator('button:has-text("Stop")').first().isDisabled());
+
+// console: websocket + start (fails: no game files here, but the manager logs it)
+await page.click('a[href="#/console"]');
+await page.waitForSelector('.console-section .badge-running', { timeout: 8000 }).catch(() => {});
+ok('console live badge', (await page.locator('.console-section .badge').innerText()) === 'Live');
+await page.click('a[href="#/dashboard"]');
+await page.click('button:has-text("Start")');
+await page.click('a[href="#/console"]');
+await page.waitForFunction(() => document.querySelectorAll('.console > div').length > 0, null, { timeout: 8000 }).catch(() => {});
+const lines = await page.locator('.console > div').count();
+ok('console received log lines', lines > 0, `(${lines} lines)`);
+if (lines) console.log('  first line: ' + (await page.locator('.console > div').first().innerText()).slice(0, 110));
+await page.screenshot({ path: 'console.png' });
+await page.click('a[href="#/dashboard"]'); await page.waitForTimeout(500);
+await page.screenshot({ path: 'dashboard.png' });
+
+// XSS check: a log line with HTML must be rendered as text
+await page.evaluate(() => { document.querySelector('[x-data="consoleView"]'); });
+await page.click('a[href="#/console"]');
+await page.evaluate(() => { const el = document.querySelector('.console-section'); const d = window.Alpine.$data(el); d.enqueue('<img src=x onerror="window.__xss=1"> test'); });
+await page.waitForTimeout(300);
+ok('log HTML is not executed', !(await page.evaluate(() => window.__xss)));
+
+// mobile layout
+await page.setViewportSize({ width: 390, height: 780 });
+await page.click('a[href="#/dashboard"]'); await page.waitForTimeout(300);
+const overflow = await page.evaluate(() => document.documentElement.scrollWidth > document.documentElement.clientWidth);
+ok('no horizontal page scroll at 390px', !overflow);
+await page.screenshot({ path: 'mobile.png' });
+
+console.log('\nbrowser console errors/warnings: ' + (errors.length ? '\n  ' + errors.join('\n  ') : 'none'));
+await browser.close();

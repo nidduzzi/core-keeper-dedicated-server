@@ -182,6 +182,15 @@ The system supports running multiple server instances concurrently:
 
 ---
 
+## ⚡ Lightweight UI (preview)
+
+A second, much lighter dashboard is served at **`/ui/`** (e.g. `http://localhost:8080/ui/`). It is plain HTML, hand-written CSS and ES modules on top of [Alpine.js](https://alpinejs.dev) (CSP build, vendored in `ui/vendor/`, so it works offline) and talks to the same JSON API as the Flutter app — no build step, no Flutter, about 100 KB in total.
+
+- **Done:** dashboard (status, start/stop/restart), instances (list, select, start/stop, create) and a live console (WebSocket, batched DOM appends, 3000-line cap, pause/clear/download).
+- **Still Flutter only:** config, worlds, mods, Discord, about. The Flutter UI remains at `/` until every screen is ported.
+- **Tests:** `ui/tests/smoke.mjs` is a headless-browser smoke test (`npm i playwright-core`, then see the usage line at the top of the file).
+- Same login as the rest of the panel; the page never inserts log text as HTML.
+
 ## 🔒 Security
 
 - **Bind address:** `BIND_ADDR` defaults to `127.0.0.1` (local only). The Docker image sets `0.0.0.0` inside the container, and `docker-compose.yml` publishes the port on `127.0.0.1` only. To use the panel from your LAN, change the mapping to `"8080:8080"`.
