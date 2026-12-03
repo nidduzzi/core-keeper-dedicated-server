@@ -377,5 +377,12 @@
   "uiShow": "Show",
   "uiHide": "Hide",
   "uiDeleteModNote": "The mod is moved to the .trash folder in the data directory, not erased, so it can be recovered by hand.",
-  "uiModEnabledToggle": "Enabled for this instance"
+  "uiModEnabledToggle": "Enabled for this instance",
+  "uiProxyTestOk": "Proxy works: {ms} ms via {proxy}",
+  "uiProxyTestFail": "Proxy test failed: {error}",
+  "uiClashDetected": "Clash {version}, mode {mode}. Outbound proxy: {proxy}",
+  "uiClashNodeInfo": "Node: {node} ({type}), {delay} ms",
+  "uiClashFail": "Clash connection failed: {error}",
+  "uiShowSecret": "Show secrets",
+  "uiNetworkSection": "Network and room"
 }

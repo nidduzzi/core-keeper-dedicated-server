@@ -1,0 +1,74 @@
+<section x-data="config" x-cloak x-show="visible" aria-labelledby="h-config">
+  <h1 id="h-config" x-t="configTitle"></h1>
+  <p class="muted" x-t="configSubtitle"></p>
+  <p class="muted" x-cloak x-show="$store.app.noInstances" x-t="uiNoInstancesYet"></p>
+
+  <div x-cloak x-show="ready">
+    <form class="card form" @submit.prevent="saveAll">
+      <h2 class="wide" x-t="networkModeTitle"></h2>
+      <label class="radio wide"><input type="radio" value="sdr" x-model="f.networkMode"> <span><strong x-t="sdrModeTitle"></strong><br><span class="muted small" x-t="sdrModeSubtitle"></span></span></label>
+      <label class="radio wide"><input type="radio" value="direct" x-model="f.networkMode"> <span><strong x-t="directModeTitle"></strong><br><span class="muted small" x-t="directModeSubtitle"></span></span></label>
+      <label x-show="isDirect"><span x-t="serverPort"></span> <input type="number" min="1024" max="65535" x-model.number="f.port"></label>
+      <label x-show="isDirect"><span x-t="serverIp"></span> <input x-model="f.ip" autocomplete="off" placeholder="0.0.0.0"></label>
+      <label x-show="isDirect"><span x-t="serverPassword"></span> <input :type="secretType" x-model="f.password" autocomplete="new-password" x-t:placeholder="serverPasswordHint"></label>
+      <label><span x-t="maxPlayers"></span> <input type="number" min="1" max="100" x-model.number="f.maxPlayers"></label>
+      <label><span x-t="fixedGameId"></span> <input x-model="f.gameId" autocomplete="off" x-t:placeholder="gameIdHint"></label>
+
+      <h2 class="wide" x-t="automationSettingsTitle"></h2>
+      <label class="check wide"><input type="checkbox" x-model="f.autoStart"> <span><span x-t="autoStart"></span><br><span class="muted small" x-t="autoStartSubtitle"></span></span></label>
+      <label class="check wide"><input type="checkbox" x-model="f.autoUpdate"> <span><span x-t="autoUpdate"></span><br><span class="muted small" x-t="autoUpdateSubtitle"></span></span></label>
+
+      <p class="banner banner-error wide" x-cloak x-show="error" x-text="error"></p>
+      <div class="actions wide">
+        <label class="check"><input type="checkbox" x-model="showSecrets"> <span x-t="uiShowSecret"></span></label>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" :disabled="saving" x-t="saveAllConfig"></button>
+      </div>
+    </form>
+
+    <form class="card form" @submit.prevent="saveProxy">
+      <h2 class="wide" x-t="proxySettingsTitle"></h2>
+      <label class="check wide"><input type="checkbox" x-model="p.proxyEnabled"> <span><strong x-t="proxyEnableTitle"></strong><br><span class="muted small" x-t="proxyEnableSubtitle"></span></span></label>
+      <div class="wide scope" x-cloak x-show="p.proxyEnabled">
+        <h3 x-t="proxyScopeTitle"></h3>
+        <label class="check"><input type="checkbox" x-model="p.proxySDR"> <span><span x-t="proxySDR"></span><br><span class="muted small" x-t="proxySDRDesc"></span></span></label>
+        <label class="check"><input type="checkbox" x-model="p.proxySteamCmd"> <span><span x-t="proxySteamCmd"></span><br><span class="muted small" x-t="proxySteamCmdDesc"></span></span></label>
+        <label class="check"><input type="checkbox" x-model="p.proxyMods"> <span><span x-t="proxyMods"></span><br><span class="muted small" x-t="proxyModsDesc"></span></span></label>
+        <label class="check"><input type="checkbox" x-model="p.proxyDiscord"> <span><span x-t="proxyDiscord"></span><br><span class="muted small" x-t="proxyDiscordDesc"></span></span></label>
+      </div>
+      <label class="wide"><span x-t="proxyTypeLabel"></span>
+        <select x-model="p.proxyType">
+          <option value="http" x-t="proxyTypeHttp"></option>
+          <option value="socks5" x-t="proxyTypeSocks"></option>
+          <option value="clash" x-t="proxyTypeClash"></option>
+        </select></label>
+
+      <label class="wide" x-cloak x-show="!isClash"><span x-text="addressLabel"></span> <input x-model="p.proxyAddress" autocomplete="off" spellcheck="false" :placeholder="addressPlaceholder"></label>
+      <p class="hint" x-cloak x-show="!isClash" x-t="proxyAddressTip"></p>
+
+      <template x-if="isClash">
+        <div class="wide clash">
+          <p class="hint" x-t="clashTip"></p>
+          <label><span x-t="clashApiUrl"></span> <input x-model="p.clashApiUrl" autocomplete="off" spellcheck="false" placeholder="http://192.168.1.100:9090"></label>
+          <label><span x-t="clashSecret"></span> <input :type="secretType" x-model="p.clashSecret" autocomplete="new-password" x-t:placeholder="clashSecretHint"></label>
+          <p class="muted small" x-cloak x-show="!clash" x-t="clashUnverifiedTip"></p>
+          <div class="card inner" x-cloak x-show="clash">
+            <strong x-t="clashActiveNode"></strong>
+            <p class="small" x-text="clashSummary"></p>
+            <p class="small" x-text="clashNodeText"></p>
+            <label><span x-text="clashGroupText"></span>
+              <select x-model="p.clashNode"><template x-for="n in clashNodes" :key="n"><option :value="n" :selected="n === p.clashNode" x-text="n"></option></template></select></label>
+            <button type="button" class="btn btn-small" @click="switchNode" x-t="clashSwitchNode"></button>
+          </div>
+        </div>
+      </template>
+
+      <p class="banner wide" :class="testClass" x-cloak x-show="testResult" x-text="testResult"></p>
+      <div class="actions wide">
+        <button type="button" class="btn" @click="test" :disabled="testing" x-text="testLabel"></button>
+        <span class="spacer"></span>
+        <button class="btn btn-primary" :disabled="savingProxy" x-t="saveProxy"></button>
+      </div>
+    </form>
+  </div>
+</section>

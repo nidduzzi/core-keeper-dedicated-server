@@ -19,7 +19,7 @@ for (const name of ['One', 'Two']) {
 
 await page.goto(base);
 await page.waitForFunction(() => window.Alpine && window.Alpine.store('app').loaded && window.Alpine.store('i18n').ready);
-ok('sidebar generated from routes', (await page.locator('.sidebar a').count()) === 5);
+ok('sidebar generated from routes', (await page.locator('.sidebar a').count()) === 6);
 ok('console view not fetched before it is visited', (await page.locator('.console').count()) === 0);
 await page.goto(base + '#/console');
 await page.waitForSelector('.console');

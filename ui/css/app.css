@@ -121,3 +121,8 @@ progress { width: 100%; grid-column: 1 / -1; accent-color: var(--accent); }
 .form .wide, .form .hint { grid-column: 1 / -1; }
 button.link { background: none; border: 0; padding: 0; font: inherit; color: var(--accent); cursor: pointer; text-decoration: underline; }
 dialog p { white-space: pre-line; }
+
+.form label.radio { flex-direction: row; align-items: flex-start; gap: 10px; color: var(--text); }
+.scope { display: grid; gap: 8px; } .scope h3, .clash h3 { margin: 0; font-size: .9rem; }
+.clash { display: grid; gap: 10px; } .card.inner { background: var(--bg); margin: 0; }
+.actions .spacer { flex: 1; }

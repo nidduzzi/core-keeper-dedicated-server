@@ -44,5 +44,12 @@ export default {
   uiHide: { en: 'Hide', zh: '隐藏' },
   uiDeleteModNote: { en: 'The mod is moved to the .trash folder in the data directory, not erased, so it can be recovered by hand.', zh: '该模组会被移到数据目录下的 .trash 文件夹，而不是被清除，可手动恢复。' },
   uiModEnabledToggle: { en: 'Enabled for this instance', zh: '对此实例启用' },
+  uiProxyTestOk: { en: 'Proxy works: {ms} ms via {proxy}', zh: '代理可用：{ms} ms，经由 {proxy}' },
+  uiProxyTestFail: { en: 'Proxy test failed: {error}', zh: '代理测试失败：{error}' },
+  uiClashDetected: { en: 'Clash {version}, mode {mode}. Outbound proxy: {proxy}', zh: 'Clash {version}，模式 {mode}。出站代理：{proxy}' },
+  uiClashNodeInfo: { en: 'Node: {node} ({type}), {delay} ms', zh: '节点：{node}（{type}），{delay} ms' },
+  uiClashFail: { en: 'Clash connection failed: {error}', zh: 'Clash 连接失败：{error}' },
+  uiShowSecret: { en: 'Show secrets', zh: '显示密钥' },
+  uiNetworkSection: { en: 'Network and room', zh: '网络与房间' },
   uiMainNav: { en: 'Main', zh: '主导航' },
 };

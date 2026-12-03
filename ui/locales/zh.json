@@ -377,5 +377,12 @@
   "uiShow": "显示",
   "uiHide": "隐藏",
   "uiDeleteModNote": "该模组会被移到数据目录下的 .trash 文件夹，而不是被清除，可手动恢复。",
-  "uiModEnabledToggle": "对此实例启用"
+  "uiModEnabledToggle": "对此实例启用",
+  "uiProxyTestOk": "代理可用：{ms} ms，经由 {proxy}",
+  "uiProxyTestFail": "代理测试失败：{error}",
+  "uiClashDetected": "Clash {version}，模式 {mode}。出站代理：{proxy}",
+  "uiClashNodeInfo": "节点：{node}（{type}），{delay} ms",
+  "uiClashFail": "Clash 连接失败：{error}",
+  "uiShowSecret": "显示密钥",
+  "uiNetworkSection": "网络与房间"
 }
