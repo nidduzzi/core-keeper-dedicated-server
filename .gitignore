@@ -1,10 +1,6 @@
 # Binaries & Builds
 server/corekeeper-manager
 build/
-web/build/
-web/.dart_tool/
-web/.flutter-plugins
-web/.flutter-plugins-dependencies
 
 # Runtime data & Game files
 server-data/

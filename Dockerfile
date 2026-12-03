@@ -2,25 +2,13 @@
 #
 # One Dockerfile, two images, chosen with a build arg:
 #   docker build -t core-keeper .                              # headless: game server only (default)
-#   docker build -t core-keeper-gui --build-arg VARIANT=gui .  # + Go manager and Flutter web dashboard
+#   docker build -t core-keeper-gui --build-arg VARIANT=gui .  # + Go manager and web dashboard (Alpine.js)
 #
 # Base images are pinned by version AND digest; Dependabot bumps both.
 # Image size is dominated by Mesa's llvmpipe (LLVM ~112 MB): the game requires OpenGL 4.5, which on
 # a headless host only the software renderer provides. The game files (~0.6 GB) are NOT in the image;
 # they are downloaded by SteamCMD into the /server/game volume.
 ARG VARIANT=headless
-
-# ---------------------------------------------------------------- web UI (gui variant only)
-FROM ghcr.io/cirruslabs/flutter:3.44.0@sha256:46691e311715845de03a3ba4753a475476936805b29431b1f00f1816981033f8 AS web-builder
-ARG APP_VERSION=v0.2.2
-WORKDIR /app/web
-COPY web/pubspec.yaml web/pubspec.lock ./
-RUN flutter pub get --enforce-lockfile
-COPY web/ ./
-# --no-web-resources-cdn: serve CanvasKit from this image instead of Google's CDN, so the dashboard
-# renders on an offline LAN.
-RUN flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --dart-define=APP_VERSION=${APP_VERSION} && \
-    sed -i '/sourceMappingURL=.*\.map/d' build/web/*.js 2>/dev/null || true
 
 # ---------------------------------------------------------------- lightweight UI deps (gui variant only)
 # Exact pins + lockfile; no lifecycle scripts run. check-deps fails on any drift from the reviewed allowlist.
@@ -88,11 +76,10 @@ COPY --chmod=0755 scripts/headless-entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # ---------------------------------------------------------------- variant: gui
 FROM base AS gui
-ENV WEB_DIR=/server/web UI_DIR=/server/ui WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UPDATE=true AUTO_START=true
+ENV UI_DIR=/server/ui WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UPDATE=true AUTO_START=true
 # Listen on all interfaces inside the container; publish the port on 127.0.0.1 only (see docker-compose.yml).
 # A panel password (user: admin) is generated into $DATA_PATH/.admin_password unless ADMIN_PASSWORD is set.
 ENV BIND_ADDR=0.0.0.0
-COPY --from=web-builder --chown=steam:steam /app/web/build/web /server/web
 # Lightweight Alpine.js UI served at /ui/: our static files plus the two checked, self-contained vendor files
 COPY --chown=steam:steam ui/index.html ui/icon.svg ui/manifest.webmanifest /server/ui/
 COPY --chown=steam:steam ui/css /server/ui/css
