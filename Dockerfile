@@ -22,6 +22,16 @@ COPY web/ ./
 RUN flutter build web --release --no-web-resources-cdn --no-wasm-dry-run --dart-define=APP_VERSION=${APP_VERSION} && \
     sed -i '/sourceMappingURL=.*\.map/d' build/web/*.js 2>/dev/null || true
 
+# ---------------------------------------------------------------- lightweight UI deps (gui variant only)
+# Exact pins + lockfile; no lifecycle scripts run. check-deps fails on any drift from the reviewed allowlist.
+FROM docker.io/library/node:24.22.0-alpine@sha256:429bdfbc204b4eabc6438e6d34e4e9d8dd2ca1df8289bcd78cdd3c5db387b7a5 AS ui-builder
+WORKDIR /ui
+COPY ui/package.json ui/package-lock.json ui/.npmrc ./
+RUN npm ci --ignore-scripts
+COPY ui/scripts scripts
+COPY ui/deps-allowlist.json ui/vendor.sha256 ./
+RUN node scripts/vendor.mjs && node scripts/check-deps.mjs
+
 # ---------------------------------------------------------------- manager daemon (gui variant only)
 FROM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS go-builder
 ARG APP_VERSION=v0.2.2
@@ -83,8 +93,11 @@ ENV WEB_DIR=/server/web UI_DIR=/server/ui WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UP
 # A panel password (user: admin) is generated into $DATA_PATH/.admin_password unless ADMIN_PASSWORD is set.
 ENV BIND_ADDR=0.0.0.0
 COPY --from=web-builder --chown=steam:steam /app/web/build/web /server/web
-# Lightweight Alpine.js UI (no build step), served at /ui/
-COPY --chown=steam:steam ui/ /server/ui
+# Lightweight Alpine.js UI served at /ui/: our static files plus the two checked, self-contained vendor files
+COPY --chown=steam:steam ui/index.html /server/ui/index.html
+COPY --chown=steam:steam ui/css /server/ui/css
+COPY --chown=steam:steam ui/js /server/ui/js
+COPY --from=ui-builder --chown=steam:steam /ui/vendor /server/ui/vendor
 COPY --from=go-builder --chmod=0755 /app/server/corekeeper-manager /usr/local/bin/corekeeper-manager
 COPY --chmod=0755 scripts/entrypoint.sh /usr/local/bin/entrypoint.sh
 EXPOSE 8080/tcp

@@ -13,6 +13,11 @@ updates:
     directory: /web
     schedule: { interval: weekly }
 
+  # Exact-pinned UI dependencies; see ui/DEPENDENCIES.md. Run `node scripts/check-deps.mjs --update` on bump PRs.
+  - package-ecosystem: npm
+    directory: /ui
+    schedule: { interval: weekly }
+
   - package-ecosystem: docker
     directory: /
     schedule: { interval: weekly }

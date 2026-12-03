@@ -184,7 +184,7 @@ The system supports running multiple server instances concurrently:
 
 ## ⚡ Lightweight UI (preview)
 
-A second, much lighter dashboard is served at **`/ui/`** (e.g. `http://localhost:8080/ui/`). It is plain HTML, hand-written CSS and ES modules on top of [Alpine.js](https://alpinejs.dev) (CSP build, vendored in `ui/vendor/`, so it works offline) and talks to the same JSON API as the Flutter app — no build step, no Flutter, about 100 KB in total.
+A second, much lighter dashboard is served at **`/ui/`** (e.g. `http://localhost:8080/ui/`). It is plain HTML, hand-written CSS and ES modules on top of [Alpine.js](https://alpinejs.dev) (CSP build, installed from npm at build time with exact pins and copied into the image, so it works offline; see `ui/DEPENDENCIES.md`) and talks to the same JSON API as the Flutter app — no bundler, no Flutter, about 100 KB in total.
 
 - **Done:** dashboard (status, start/stop/restart), instances (list, select, start/stop, create) and a live console (WebSocket, batched DOM appends, 3000-line cap, pause/clear/download).
 - **Still Flutter only:** config, worlds, mods, Discord, about. The Flutter UI remains at `/` until every screen is ported.

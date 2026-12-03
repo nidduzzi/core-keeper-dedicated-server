@@ -10,3 +10,5 @@ server/corekeeper-manager
 *.log
 
 ui/tests
+ui/node_modules
+ui/vendor
