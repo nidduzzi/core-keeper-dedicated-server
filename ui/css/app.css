@@ -134,3 +134,9 @@ dialog p { white-space: pre-line; }
 .chip:hover, .chip:focus-visible { border-color: var(--accent); outline: none; }
 .form textarea { font: inherit; padding: 7px 9px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); resize: vertical; }
 form > .card + .card, form > h2 + p + .card { margin-top: 0; }
+
+.gameid { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 6px 0; }
+.mono.big { font-size: 1.3rem; letter-spacing: .04em; overflow-wrap: anywhere; }
+.actions { flex-wrap: wrap; }
+
+.links { padding-left: 20px; } .links a { color: var(--accent); }

@@ -8,5 +8,6 @@ export const NAV = [
   { route: 'admins', key: 'navAdmins' },
   { route: 'discord', key: 'navDiscord' },
   { route: 'console', key: 'navLogs' },
+  { route: 'about', key: 'navAbout' },
 ];
 export const ROUTES = NAV.map((n) => n.route);

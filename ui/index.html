@@ -42,21 +42,45 @@
         <div class="card-head">
           <h2 x-text="instanceName"></h2>
           <span :class="statusClass" x-text="statusText"></span>
+          <span class="spacer"></span>
+          <button class="btn btn-small" @click="refresh" x-t="refresh"></button>
         </div>
         <p class="banner banner-warn" x-cloak x-show="restartRequired" x-t="uiRestartBanner"></p>
         <dl class="facts">
           <div><dt x-t="uiWorld"></dt><dd x-text="worldName"></dd></div>
           <div><dt x-t="networkConnectionMode"></dt><dd x-text="modeText"></dd></div>
-          <div><dt x-t="uiGameId"></dt><dd class="mono" x-text="gameId"></dd></div>
           <div><dt x-t="specUptime"></dt><dd x-text="uptimeText"></dd></div>
           <div><dt x-t="uiPlayers"></dt><dd x-text="playersText"></dd></div>
           <div><dt x-t="specPid"></dt><dd x-text="pidText"></dd></div>
         </dl>
         <div class="actions">
-          <button class="btn btn-primary" @click="start" :disabled="cantStart" x-t="startServer"></button>
+          <button class="btn btn-primary" @click="start" :disabled="cantStart" x-text="startText"></button>
           <button class="btn" @click="stop" :disabled="cantStop" x-t="stopServer"></button>
           <button class="btn" @click="restart" :disabled="cantRestart" x-t="restartServer"></button>
+          <button class="btn" @click="update" :disabled="cantUpdate" x-t="updateServer"></button>
+          <a class="btn" href="#/console" x-t="viewLogs"></a>
         </div>
+      </div>
+
+      <div class="card" x-cloak x-show="$store.app.hasInstances">
+        <template x-if="isDirect">
+          <div>
+            <h2 x-t="directTitle"></h2>
+            <p x-text="directPortText"></p>
+            <p class="muted" x-t="directTip"></p>
+          </div>
+        </template>
+        <template x-if="!isDirect">
+          <div>
+            <h2 x-t="gameIdTitle"></h2>
+            <div class="gameid">
+              <code class="mono big" x-text="gameId"></code>
+              <button class="btn btn-small" @click="copyGameId" :disabled="!hasGameId" x-t="copyGameId"></button>
+            </div>
+            <p class="muted" x-text="gameIdNotice"></p>
+            <p class="muted small" x-t="gameIdTip"></p>
+          </div>
+        </template>
       </div>
     </section>
 
@@ -77,6 +101,9 @@
 
     <!-- Discord (views/discord.html, loaded on first visit) -->
     <div x-data="lazyView('discord')" x-cloak x-show="visible"></div>
+
+    <!-- About (views/about.html, loaded on first visit) -->
+    <div x-data="lazyView('about')" x-cloak x-show="visible"></div>
 
     <!-- Console (views/console.html, loaded on first visit) -->
     <div x-data="lazyView('console')" x-cloak x-show="visible"></div>

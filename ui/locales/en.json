@@ -392,5 +392,14 @@
   "uiBadColor": "Use a color like #2ECC71",
   "uiBadSteamId": "Enter the numeric 64-bit Steam ID (digits only)",
   "uiAdminNote": "Takes effect after the server restarts.",
-  "uiPrivilege": "Privilege level {level}"
+  "uiPrivilege": "Privilege level {level}",
+  "uiUpdateDone": "Server update finished",
+  "uiUpdateStarted": "Server update started. Progress is in the console.",
+  "uiAboutDesc": "A lightweight browser UI for the Core Keeper dedicated server manager, built with Alpine.js on the manager's JSON API. Works offline and installs as a PWA.",
+  "uiAboutFork": "This is a fork of libzonda/core-keeper-dedicated-server. All credit for the original manager goes to its author; this fork adds recoverable deletes, a login, localhost binding, a non-root container and this UI.",
+  "uiAboutUpstream": "Original project",
+  "uiAboutForkRepo": "This fork",
+  "uiAboutLicense": "GNU Affero General Public License v3.0 (AGPL-3.0)",
+  "uiAboutLibs": "Built with",
+  "uiOpenLink": "opens in a new tab"
 }

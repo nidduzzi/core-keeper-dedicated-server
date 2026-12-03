@@ -10,6 +10,7 @@ import mods from './components/mods.js';
 import config from './components/config.js';
 import discord from './components/discord.js';
 import admins from './components/admins.js';
+import about from './components/about.js';
 import langPicker from './components/lang-picker.js';
 
 // This module is listed before the Alpine script in index.html, so this listener is registered
@@ -33,5 +34,6 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('config', config);
   Alpine.data('discord', discord);
   Alpine.data('admins', admins);
+  Alpine.data('about', about);
   Alpine.data('langPicker', langPicker);
 });

@@ -392,5 +392,14 @@
   "uiBadColor": "请使用类似 #2ECC71 的颜色",
   "uiBadSteamId": "请输入数字形式的 64 位 Steam ID（仅数字）",
   "uiAdminNote": "服务器重启后生效。",
-  "uiPrivilege": "权限等级 {level}"
+  "uiPrivilege": "权限等级 {level}",
+  "uiUpdateDone": "服务器更新已完成",
+  "uiUpdateStarted": "服务器更新已开始，进度见控制台。",
+  "uiAboutDesc": "核心守护者专用服务器管理器的轻量浏览器界面，基于 Alpine.js 和管理器的 JSON API。可离线使用，也可作为 PWA 安装。",
+  "uiAboutFork": "这是 libzonda/core-keeper-dedicated-server 的分支。原管理器的全部功劳归其作者；本分支增加了可恢复的删除、登录、本地回环绑定、非 root 容器和此界面。",
+  "uiAboutUpstream": "原项目",
+  "uiAboutForkRepo": "本分支",
+  "uiAboutLicense": "GNU Affero 通用公共许可证 v3.0 (AGPL-3.0)",
+  "uiAboutLibs": "使用的库",
+  "uiOpenLink": "在新标签页中打开"
 }

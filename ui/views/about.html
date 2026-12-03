@@ -1,0 +1,23 @@
+<section x-data="about" x-cloak x-show="visible" aria-labelledby="h-about">
+  <h1 id="h-about" x-t="aboutTitle"></h1>
+  <p class="muted" x-t="aboutSubtitle"></p>
+
+  <div class="card">
+    <h2 x-t="aboutMetadataTitle"></h2>
+    <p x-t="uiAboutDesc"></p>
+    <dl class="facts">
+      <div><dt x-t="aboutVersionTitle"></dt><dd class="mono" x-text="version"></dd></div>
+      <div><dt x-t="aboutLicenseTitle"></dt><dd x-t="uiAboutLicense"></dd></div>
+    </dl>
+  </div>
+
+  <div class="card">
+    <h2 x-t="aboutCreditsTitle"></h2>
+    <p x-t="uiAboutFork"></p>
+    <ul class="links">
+      <li><a :href="upstreamUrl" target="_blank" rel="noopener noreferrer"><span x-t="uiAboutUpstream"></span>: libzonda/core-keeper-dedicated-server</a></li>
+      <li><a :href="forkUrl" target="_blank" rel="noopener noreferrer"><span x-t="uiAboutForkRepo"></span>: nidduzzi/core-keeper-dedicated-server</a></li>
+    </ul>
+    <p class="muted small"><span x-t="uiAboutLibs"></span>: Alpine.js (MIT), i18next (MIT)</p>
+  </div>
+</section>
