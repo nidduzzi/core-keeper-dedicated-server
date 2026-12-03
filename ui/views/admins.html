@@ -14,11 +14,10 @@
               <td x-text="a.displayName"></td>
               <td class="mono" x-text="a.steamIdStr"></td>
               <td x-text="a.roleText"></td>
-              <td class="row-actions">
+              <td class="actions-cell"><div class="row-actions">
                 <button class="btn btn-small" @click="copyId(a)" x-t="copy"></button>
                 <button class="btn btn-small" @click="openEdit(a)" x-t="edit"></button>
-                <button class="btn btn-small btn-danger-text" @click="remove(a)" x-t="delete"></button>
-              </td>
+                <button class="btn btn-small btn-danger-text" @click="remove(a)" x-t="delete"></button></div></td>
             </tr>
           </template>
         </tbody>

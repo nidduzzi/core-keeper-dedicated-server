@@ -11,14 +11,13 @@
             <td x-text="i.worldName"></td>
             <td x-text="i.modeText"></td>
             <td x-text="i.uptimeText"></td>
-            <td class="row-actions">
+            <td class="actions-cell"><div class="row-actions">
               <button class="btn btn-small" @click="select(i.id)" :disabled="i.isCurrent" x-text="i.selectText"></button>
               <button class="btn btn-small" @click="start(i.id)" :disabled="!i.canStart" x-t="startServer"></button>
               <button class="btn btn-small" @click="restart(i.id)" :disabled="!i.canRestart" x-t="restartServer"></button>
               <button class="btn btn-small" @click="stop(i.id)" :disabled="!i.canStop" x-t="stopServer"></button>
               <button class="btn btn-small" @click="openEdit(i)" x-t="edit"></button>
-              <button class="btn btn-small btn-danger-text" @click="remove(i)" :disabled="!i.canDelete" :title="i.deleteTitle" x-t="delete"></button>
-            </td>
+              <button class="btn btn-small btn-danger-text" @click="remove(i)" :disabled="!i.canDelete" :title="i.deleteTitle" x-t="delete"></button></div></td>
           </tr>
         </template>
       </tbody>

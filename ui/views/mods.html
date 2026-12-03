@@ -34,10 +34,9 @@
               <td><span x-text="m.sourceText"></span>
                 <a class="small" x-cloak x-show="m.pageHref" :href="m.pageHref" target="_blank" rel="noopener noreferrer" x-t="viewModPage"></a></td>
               <td x-text="m.sizeText"></td>
-              <td class="row-actions">
+              <td class="actions-cell"><div class="row-actions">
                 <button class="btn btn-small" x-cloak x-show="m.canUpdate" @click="update(m)" :disabled="m.busy" x-text="m.updateText"></button>
-                <button class="btn btn-small btn-danger-text" @click="remove(m)" x-t="delete"></button>
-              </td>
+                <button class="btn btn-small btn-danger-text" @click="remove(m)" x-t="delete"></button></div></td>
             </tr>
           </template>
         </tbody>

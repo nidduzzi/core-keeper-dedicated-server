@@ -21,12 +21,11 @@
               <td x-text="w.modeText"></td>
               <td x-text="w.sizeText"></td>
               <td x-text="w.modifiedText"></td>
-              <td class="row-actions">
+              <td class="actions-cell"><div class="row-actions">
                 <button class="btn btn-small" @click="switchTo(w)" :disabled="w.isActive" x-t="switchToWorld"></button>
                 <button class="btn btn-small" @click="openRename(w)" x-t="renameWorld"></button>
                 <a class="btn btn-small" :class="w.exportClass" :href="w.exportHref" download x-t="exportWorld"></a>
-                <button class="btn btn-small btn-danger-text" @click="remove(w)" :disabled="w.isActive" x-t="delete"></button>
-              </td>
+                <button class="btn btn-small btn-danger-text" @click="remove(w)" :disabled="w.isActive" x-t="delete"></button></div></td>
             </tr>
           </template>
         </tbody>
