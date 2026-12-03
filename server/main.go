@@ -148,7 +148,7 @@ func main() {
 				}
 				writeJSON(w, runtime.Instance)
 			case http.MethodPut:
-				var req ServerInstance
+				var req InstanceUpdate
 				if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 					http.Error(w, err.Error(), http.StatusBadRequest)
 					return
@@ -420,17 +420,17 @@ func main() {
 				return
 			}
 			runtime.ProcMgr.SetRestartRequired(true)
-			_ = instanceMgr.UpdateInstance(runtime.Instance.ID, ServerInstance{
-				Name:        cfg.WorldName,
-				NetworkMode: cfg.NetworkMode,
-				Port:        cfg.Port,
-				Password:    cfg.Password,
-				MaxPlayers:  cfg.MaxPlayers,
-				AutoStart:   cfg.AutoStart,
-				WorldIndex:  cfg.WorldIndex,
-				WorldName:   cfg.WorldName,
-				WorldMode:   cfg.WorldMode,
-				WorldSeed:   cfg.WorldSeed,
+			_ = instanceMgr.UpdateInstance(runtime.Instance.ID, InstanceUpdate{
+				Name:        &cfg.WorldName,
+				NetworkMode: &cfg.NetworkMode,
+				Port:        &cfg.Port,
+				Password:    &cfg.Password,
+				MaxPlayers:  &cfg.MaxPlayers,
+				AutoStart:   &cfg.AutoStart,
+				WorldIndex:  &cfg.WorldIndex,
+				WorldName:   &cfg.WorldName,
+				WorldMode:   &cfg.WorldMode,
+				WorldSeed:   &cfg.WorldSeed,
 			})
 			writeJSON(w, runtime.ConfigMgr.Get())
 		default:
@@ -959,8 +959,8 @@ func main() {
 			cfg.WorldName = req.Name
 			_ = runtime.ConfigMgr.Update(cfg)
 			runtime.ProcMgr.SetRestartRequired(true)
-			_ = instanceMgr.UpdateInstance(runtime.Instance.ID, ServerInstance{
-				WorldName: req.Name,
+			_ = instanceMgr.UpdateInstance(runtime.Instance.ID, InstanceUpdate{
+				WorldName: &req.Name,
 			})
 			runtime.ProcMgr.BroadcastLog(fmt.Sprintf("[Manager] Active world renamed to: %s (server restart required to apply to connecting clients)", req.Name))
 		} else {

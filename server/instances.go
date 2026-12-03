@@ -696,7 +696,23 @@ func (im *InstanceManager) nextAvailablePortLocked() int {
 	return maxPort + 10
 }
 
-func (im *InstanceManager) UpdateInstance(id string, update ServerInstance) error {
+// InstanceUpdate is a partial update: nil fields keep their current value, so callers (the PUT handler,
+// world rename, config save) only change what they mean to. Empty Name/NetworkMode/WorldName, a zero Port and
+// a non-positive MaxPlayers are treated as "unchanged" as before.
+type InstanceUpdate struct {
+	Name        *string `json:"name"`
+	Port        *int    `json:"port"`
+	NetworkMode *string `json:"networkMode"`
+	Password    *string `json:"password"`
+	WorldIndex  *int    `json:"worldIndex"`
+	WorldName   *string `json:"worldName"`
+	WorldSeed   *int64  `json:"worldSeed"`
+	WorldMode   *int    `json:"worldMode"`
+	MaxPlayers  *int    `json:"maxPlayers"`
+	AutoStart   *bool   `json:"autoStart"`
+}
+
+func (im *InstanceManager) UpdateInstance(id string, update InstanceUpdate) error {
 	im.mu.Lock()
 	defer im.mu.Unlock()
 
@@ -705,31 +721,41 @@ func (im *InstanceManager) UpdateInstance(id string, update ServerInstance) erro
 		return fmt.Errorf("instance %s not found", id)
 	}
 
-	if update.Name != "" {
-		runtime.Instance.Name = update.Name
+	if update.Name != nil && *update.Name != "" {
+		runtime.Instance.Name = *update.Name
 	}
-	if update.NetworkMode != "" {
-		runtime.Instance.NetworkMode = update.NetworkMode
+	if update.NetworkMode != nil && *update.NetworkMode != "" {
+		runtime.Instance.NetworkMode = *update.NetworkMode
 	}
-	if update.Port != 0 && update.Port != runtime.Instance.Port {
+	if update.Port != nil && *update.Port != 0 && *update.Port != runtime.Instance.Port {
 		for _, r := range im.instances {
-			if r.Instance.ID != id && r.Instance.Port == update.Port {
-				return fmt.Errorf("port %d is already in use by instance '%s'", update.Port, r.Instance.Name)
+			if r.Instance.ID != id && r.Instance.Port == *update.Port {
+				return fmt.Errorf("port %d is already in use by instance '%s'", *update.Port, r.Instance.Name)
 			}
 		}
-		runtime.Instance.Port = update.Port
+		runtime.Instance.Port = *update.Port
 	}
-	runtime.Instance.Password = update.Password
-	if update.MaxPlayers > 0 {
-		runtime.Instance.MaxPlayers = update.MaxPlayers
+	if update.Password != nil {
+		runtime.Instance.Password = *update.Password
 	}
-	runtime.Instance.AutoStart = update.AutoStart
-	runtime.Instance.WorldIndex = update.WorldIndex
-	if update.WorldName != "" {
-		runtime.Instance.WorldName = update.WorldName
+	if update.MaxPlayers != nil && *update.MaxPlayers > 0 {
+		runtime.Instance.MaxPlayers = *update.MaxPlayers
 	}
-	runtime.Instance.WorldMode = update.WorldMode
-	runtime.Instance.WorldSeed = update.WorldSeed
+	if update.AutoStart != nil {
+		runtime.Instance.AutoStart = *update.AutoStart
+	}
+	if update.WorldIndex != nil {
+		runtime.Instance.WorldIndex = *update.WorldIndex
+	}
+	if update.WorldName != nil && *update.WorldName != "" {
+		runtime.Instance.WorldName = *update.WorldName
+	}
+	if update.WorldMode != nil {
+		runtime.Instance.WorldMode = *update.WorldMode
+	}
+	if update.WorldSeed != nil {
+		runtime.Instance.WorldSeed = *update.WorldSeed
+	}
 
 	// Sync configMgr
 	cfg := runtime.ConfigMgr.Get()
