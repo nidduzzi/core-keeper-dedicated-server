@@ -192,6 +192,21 @@ The system supports running multiple server instances concurrently:
 - **Recovering deleted data:** deleted instances and worlds are in `<data>/.trash/` (instances) and `<data>/instances/<id>/.trash/` (world files). Move the folder back and restart the manager. The trash is never emptied automatically.
 - **Container user:** runs as `steam` (UID/GID 1000 by default; override with `--build-arg UID=… --build-arg GID=…`). Bind-mounted `server-data` / `server-game` must be owned by that UID, or use named volumes. Rootless Podman: `--userns=keep-id`.
 
+## 📦 Image variants & size
+
+A single `Dockerfile` builds two images, chosen with the `VARIANT` build arg:
+
+| Variant | Build | Contents | Size |
+| :--- | :--- | :--- | :--- |
+| `headless` (default) | `docker build -t core-keeper .` | Game server only, configured by environment variables (`NETWORK_MODE`, `WORLD_INDEX`, `WORLD_NAME`, `PORT`, `SERVER_PASSWORD`, `GAME_ID`, `MAX_PLAYERS`, `AUTO_UPDATE`) | ~320 MB |
+| `gui` | `docker build -t core-keeper-gui --build-arg VARIANT=gui .` (or `docker compose up -d --build`) | Headless + Go manager + Flutter web dashboard | ~380 MB |
+
+The game itself (~0.6 GB) is **not** in the image: SteamCMD downloads it into the `/server/game` volume on first start (set `AUTO_UPDATE=false` to skip updates once installed).
+
+Why not smaller? Most of the image is Mesa's **llvmpipe** software renderer (LLVM alone is ~112 MB). The game requires OpenGL 4.5 even in `-batchmode`, and on a headless host only llvmpipe provides it — I tested an image without it and the server exits with *"Unable to find a supported OpenGL Core profile"*. Everything else is already stripped (no curl/wget/audio/GLU/locales, docs removed, single layer for apt, `tini` as PID 1).
+
+**Startup time.** The very first start takes about 2 minutes because Mesa's software renderer compiles the game's shaders. The compiled shaders are cached in `<data>/.cache/mesa` (~2 MB, `MESA_SHADER_CACHE_DIR`), so later starts take ~20 seconds — keep the data volume between runs. (Measured with the real game files: 129 s first start, 18 s second start.) A hardware GPU via VirtualGL's EGL backend also works (~22 s even on a cold cache, tested on an Intel iGPU) but isn't included: the cache gives nearly the same benefit with no extra image size or host-specific setup.
+
 ## ⚙️ Container Environment Variables
 
 Since this manager natively supports multi-instance management, all instance configurations (worlds, difficulty, game ports, passwords, player limits, admins, and mods) as well as proxy and Mod.io configurations are managed visually inside the **Web Dashboard**.

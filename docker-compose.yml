@@ -4,6 +4,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        VARIANT: gui
     container_name: core-keeper-server
     restart: unless-stopped
     ports:

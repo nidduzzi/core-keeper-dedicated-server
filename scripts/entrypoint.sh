@@ -27,7 +27,7 @@ for d in "$GAME_PATH" "$DATA_PATH"; do
         exit 1
     fi
 done
-mkdir -p "$DATA_PATH/worlds"
+mkdir -p "$DATA_PATH/worlds" "${MESA_SHADER_CACHE_DIR:-/tmp/mesa-cache}"
 mkdir -p "$GAME_PATH/CoreKeeperServer_Data/StreamingAssets/Mods"
 mkdir -p /home/steam/.steam/sdk64
 
