@@ -41,14 +41,14 @@ ok('select button disabled for current', await page.locator('tbody .btn-small >>
 await page.click('a[href="#/dashboard"]');
 await page.waitForSelector('.card-head h2');
 ok('dashboard shows instance', (await page.locator('.card-head h2').innerText()) === 'alpha');
-ok('start enabled, stop disabled', !(await page.locator('button:has-text("Start")').first().isDisabled()) && await page.locator('button:has-text("Stop")').first().isDisabled());
+ok('start enabled, stop disabled', !(await page.locator('button:text-is("Start Server")').first().isDisabled()) && await page.locator('button:text-is("Stop Server")').first().isDisabled());
 
 // console: websocket + start (fails: no game files here, but the manager logs it)
 await page.click('a[href="#/console"]');
 await page.waitForSelector('.console-section .badge-running', { timeout: 8000 }).catch(() => {});
 ok('console live badge', (await page.locator('.console-section .badge').innerText()) === 'Live');
 await page.click('a[href="#/dashboard"]');
-await page.click('button:has-text("Start")');
+await page.click('button:text-is("Start Server")');
 await page.click('a[href="#/console"]');
 await page.waitForFunction(() => document.querySelectorAll('.console > div').length > 0, null, { timeout: 8000 }).catch(() => {});
 const lines = await page.locator('.console > div').count();
