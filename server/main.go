@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"log"
+	"net"
 	"net/http"
 	"net/url"
 	"os"
@@ -25,9 +26,7 @@ import (
 var Version = "v0.2.2"
 
 var upgrader = websocket.Upgrader{
-	CheckOrigin: func(r *http.Request) bool {
-		return true // Allow all origins for web management
-	},
+	CheckOrigin: sameOrigin, // reject cross-site WebSocket connections
 }
 
 func main() {
@@ -44,6 +43,8 @@ func main() {
 	dataDir := flag.String("data-dir", getEnv("DATA_PATH", defaultDataDir), "Path to server save and data files")
 	webDir := flag.String("web-dir", getEnv("WEB_DIR", defaultWebDir), "Path to Flutter Web frontend files")
 	webPort := flag.Int("port", getEnvInt("WEB_PORT", 8080), "Web manager listening port")
+	bindAddr := flag.String("bind", getEnv("BIND_ADDR", "127.0.0.1"), "Address the web manager listens on (127.0.0.1 = local only)")
+	adminPass := flag.String("admin-password", getEnv("ADMIN_PASSWORD", ""), "Panel password (user: admin). Auto-generated when binding to a non-loopback address")
 	flag.Parse()
 
 	_ = os.MkdirAll(*serverDir, 0755)
@@ -1468,13 +1469,22 @@ func main() {
 		http.ServeFile(w, r, filepath.Join(*webDir, "index.html"))
 	})
 
-	// Setup CORS wrapper
-	handler := corsMiddleware(mux)
+	// Unauthenticated liveness probe for container healthchecks
+	mux.HandleFunc("/healthz", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte("ok"))
+	})
+
+	// No CORS: the UI is served from this same origin. Auth + CSRF protection wrap everything.
+	password := resolveAdminPassword(*adminPass, *bindAddr, *dataDir)
+	handler := csrfMiddleware(authMiddleware(password, mux))
+	if password == "" {
+		log.Printf("[Auth] Panel login disabled (loopback bind %s). Set ADMIN_PASSWORD to enable.", *bindAddr)
+	}
 
 	// Auto-start instances if configured
 	instanceMgr.StartAllAutoStart()
 
-	addr := fmt.Sprintf("0.0.0.0:%d", *webPort)
+	addr := net.JoinHostPort(strings.Trim(*bindAddr, "[]"), strconv.Itoa(*webPort))
 	server := &http.Server{
 		Addr:    addr,
 		Handler: handler,
@@ -1496,19 +1506,6 @@ func main() {
 	instanceMgr.StopAll()
 	_ = server.Close()
 	log.Println("[Manager] Goodbye!")
-}
-
-func corsMiddleware(next http.Handler) http.Handler {
-	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.Header().Set("Access-Control-Allow-Origin", "*")
-		w.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS")
-		w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
-		if r.Method == http.MethodOptions {
-			w.WriteHeader(http.StatusOK)
-			return
-		}
-		next.ServeHTTP(w, r)
-	})
 }
 
 func writeJSON(w http.ResponseWriter, data interface{}) {

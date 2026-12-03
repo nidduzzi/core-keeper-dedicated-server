@@ -1,8 +1,8 @@
 # syntax=docker/dockerfile:1
-FROM ubuntu:22.04
+FROM ubuntu:22.04@sha256:b000e69a50ff940390233025e7a337fb8469b509e2334fa4d018ac30f3e18cdb
 
 LABEL maintainer="Core Keeper Dedicated Server Community"
-LABEL description="Official Core Keeper Dedicated Server pure headless container (SDR & Direct Connect)."
+LABEL description="Unofficial Core Keeper Dedicated Server pure headless container (SDR & Direct Connect). Not affiliated with Pugstorm."
 
 ENV DEBIAN_FRONTEND=noninteractive
 ENV GAME_PATH=/server/game

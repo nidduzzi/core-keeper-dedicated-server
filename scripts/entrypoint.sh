@@ -15,15 +15,23 @@ AUTO_START="${AUTO_START:-true}"
 
 export GAME_PATH DATA_PATH WEB_DIR WEB_PORT NETWORK_MODE AUTO_UPDATE AUTO_START
 
-# Ensure system directories and permissions
-mkdir -p /tmp/.X11-unix
-chmod 1777 /tmp/.X11-unix
+# The image runs as the non-root "steam" user; directories are created and chowned at build time.
+# /tmp/.X11-unix is prepared at build time too, so failures here are harmless.
+mkdir -p /tmp/.X11-unix 2>/dev/null || true
+chmod 1777 /tmp/.X11-unix 2>/dev/null || true
 
-mkdir -p "$GAME_PATH" "$DATA_PATH" "$DATA_PATH/worlds"
+for d in "$GAME_PATH" "$DATA_PATH"; do
+    if ! mkdir -p "$d" 2>/dev/null || [ ! -w "$d" ]; then
+        echo "[Entrypoint] ERROR: $d is not writable by uid $(id -u). If it is a bind mount, chown it to that uid" >&2
+        echo "[Entrypoint]        (or use a named volume, or rootless podman with --userns=keep-id)." >&2
+        exit 1
+    fi
+done
+mkdir -p "$DATA_PATH/worlds"
 mkdir -p "$GAME_PATH/CoreKeeperServer_Data/StreamingAssets/Mods"
 mkdir -p /home/steam/.steam/sdk64
 
-# Fix permissions for mounted volumes
+# Only if someone forces --user root: fix ownership, then drop privileges below
 if [ "$(id -u)" = "0" ]; then
     chown -R steam:steam "$DATA_PATH" "$GAME_PATH" /home/steam 2>/dev/null || true
 fi

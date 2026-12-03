@@ -14,6 +14,8 @@
 
 An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server**, featuring **Multi-Instance Support**, **Steam SDR relay (no port forwarding required)**, **Direct Connect**, and a modern **Flutter Web management dashboard**.
 
+> **Unofficial community fork** of [libzonda/core-keeper-dedicated-server](https://github.com/libzonda/core-keeper-dedicated-server) by libzonda (AGPL-3.0). Not affiliated with Pugstorm. See the main [README](README.md) for the fork's changes: localhost-only panel with login, recoverable deletes, non-root container, pinned dependencies.
+
 <br />
 
 [![Dashboard Overview](https://raw.githubusercontent.com/libzonda/core-keeper-dedicated-server/main/screenshots/01_overview.png)](https://raw.githubusercontent.com/libzonda/core-keeper-dedicated-server/main/screenshots/01_overview.png)

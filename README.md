@@ -16,6 +16,21 @@ English | [简体中文](README_zh-CN.md)
 
 An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server**, featuring **Multi-Instance Support**, **Steam SDR relay (no port forwarding required)**, **Direct Connect**, and a modern **Flutter Web management dashboard**.
 
+</div>
+
+> [!IMPORTANT]
+> **This is an unofficial community fork** of [libzonda/core-keeper-dedicated-server](https://github.com/libzonda/core-keeper-dedicated-server) by **libzonda** — all credit for the original manager, dashboard and Docker image goes to them. It is not affiliated with or endorsed by Pugstorm (the makers of Core Keeper).
+>
+> **Changes in this fork**
+> - 🔒 **The web panel is no longer open to everyone.** It binds to `127.0.0.1` by default; when bound to a network address it requires a login (user `admin`), and cross-site requests and WebSocket connections are rejected (the wildcard CORS policy was removed).
+> - 🗑️ **Deletes are recoverable.** Deleting an instance or world moves its data into a `.trash` folder instead of erasing it.
+> - 👤 **The container runs as a non-root user**, with ownership fixed at build time.
+> - 📌 **Dependencies are pinned** (base images by version and digest, GitHub Actions by commit SHA, Flutter by lockfile) and Dependabot proposes updates.
+>
+> Published Docker images and desktop builds referenced below belong to the upstream project, not this fork. Build this fork from source (`docker compose up -d --build`).
+
+<div align="center">
+
 <br />
 
 [![Dashboard Overview](./screenshots/01_overview.png)](./screenshots/01_overview.png)
@@ -72,14 +87,14 @@ Create a `docker-compose.yml` file in your project directory:
 ```yaml
 services:
   core-keeper-server:
-    image: libzonda/core-keeper-dedicated-server:latest
-    # Or GitHub Container Registry:
-    # image: ghcr.io/libzonda/core-keeper-dedicated-server:latest
+    # Build this fork from source (published upstream images do not include the changes above):
+    build: .
+    image: core-keeper-dedicated-server:local
     container_name: core-keeper-server
     restart: unless-stopped
     ports:
-      # Web Management Dashboard
-      - "8080:8080"
+      # Web Management Dashboard (localhost only; see Security below to expose it)
+      - "127.0.0.1:8080:8080"
       # Batch UDP Port Range for Multi-Instance Direct Connect
       # (Reserve ports for instances using Direct Connect, e.g. 27015, 27025, 27035...)
       # In Steam SDR mode, official relay is used so no UDP port forwarding is needed.
@@ -87,6 +102,8 @@ services:
     environment:
       # Web Dashboard Port (Default: 8080)
       - WEB_PORT=8080
+      # Panel password for user "admin" (optional; generated on first start if empty)
+      # - ADMIN_PASSWORD=change-me
     volumes:
       # Persistent storage (all instances, configs, saves, and shared mods)
       - ./server-data:/server/data
@@ -101,12 +118,12 @@ services:
 ### 2. Start Container
 
 ```bash
-docker compose up -d
+docker compose up -d --build
 ```
 
 ### 3. Access Web Dashboard
 
-Open **`http://<your-server-ip>:8080`** in your browser to manage server instances, view live logs, install mods, and configure worlds.
+Open **`http://localhost:8080`** in your browser (log in as `admin`; the generated password is in `server-data/.admin_password`) to manage server instances, view live logs, install mods, and configure worlds.
 
 ---
 
@@ -165,18 +182,34 @@ The system supports running multiple server instances concurrently:
 
 ---
 
+## 🔒 Security
+
+- **Bind address:** `BIND_ADDR` defaults to `127.0.0.1` (local only). The Docker image sets `0.0.0.0` inside the container, and `docker-compose.yml` publishes the port on `127.0.0.1` only. To use the panel from your LAN, change the mapping to `"8080:8080"`.
+- **Login:** HTTP Basic auth, user **`admin`**. Set `ADMIN_PASSWORD`, or leave it empty and a random password is generated on first start and stored in `<data>/.admin_password` (mode 0600, also printed in the container log once). With a loopback bind and no `ADMIN_PASSWORD`, login is off so the local desktop app keeps working.
+- **Use HTTPS if the panel is reachable beyond a trusted network.** Basic auth sends the password with every request; put the panel behind a TLS reverse proxy for anything but a home LAN.
+- **Cross-site protection:** state-changing requests and WebSocket connections whose `Origin` doesn't match the panel's host are rejected.
+- **Known limitation:** the desktop client's *remote* mode does not send credentials yet, so it can't connect to a panel that has login enabled. Use the web dashboard.
+- **Recovering deleted data:** deleted instances and worlds are in `<data>/.trash/` (instances) and `<data>/instances/<id>/.trash/` (world files). Move the folder back and restart the manager. The trash is never emptied automatically.
+- **Container user:** runs as `steam` (UID/GID 1000 by default; override with `--build-arg UID=… --build-arg GID=…`). Bind-mounted `server-data` / `server-game` must be owned by that UID, or use named volumes. Rootless Podman: `--userns=keep-id`.
+
 ## ⚙️ Container Environment Variables
 
 Since this manager natively supports multi-instance management, all instance configurations (worlds, difficulty, game ports, passwords, player limits, admins, and mods) as well as proxy and Mod.io configurations are managed visually inside the **Web Dashboard**.
 
-Only the container Web service port can be optionally overridden:
+Only the Web service settings can be optionally overridden:
 
 | Variable | Default | Description |
 | :--- | :--- | :--- |
 | **`WEB_PORT`** | `8080` | Port for the Web management dashboard |
+| **`BIND_ADDR`** | `127.0.0.1` (`0.0.0.0` in the Docker image) | Address the dashboard listens on |
+| **`ADMIN_PASSWORD`** | *(generated)* | Password for user `admin`. Required-by-default on non-loopback binds; empty = generated and saved to `<data>/.admin_password` |
 
 ---
 
+## 🙏 Credits
+
+Original project, design, web dashboard and Docker image: **[libzonda](https://github.com/libzonda/core-keeper-dedicated-server)**. This fork only adds the security, recoverability and packaging changes listed at the top. Core Keeper is a game by Pugstorm; the dedicated server is downloaded from Steam (app 1963720) at runtime.
+
 ## 📄 License
 
-This project is licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).
+This fork is, like the original, licensed under the [GNU Affero General Public License v3.0 (AGPL-3.0)](LICENSE).

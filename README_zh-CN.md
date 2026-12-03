@@ -17,6 +17,8 @@
 专为 **地心护核者 (Core Keeper)** 打造的高性能全功能 Docker 部署镜像。<br/>
 原生集成 **多实例并发管理**、**Steam SDR 免公网穿透中继**、**直链联机** 以及基于 **Flutter Web** 的现代管理控制台。
 
+> **Unofficial community fork** of [libzonda/core-keeper-dedicated-server](https://github.com/libzonda/core-keeper-dedicated-server) by libzonda (AGPL-3.0). Not affiliated with Pugstorm. See the main [README](README.md) for the fork's changes: localhost-only panel with login, recoverable deletes, non-root container, pinned dependencies.
+
 <br />
 
 [![控制台仪表盘](./screenshots/01_overview.png)](./screenshots/01_overview.png)

@@ -8,15 +8,19 @@ services:
     restart: unless-stopped
     ports:
       # Web 管理后台端口 (Web Dashboard)
-      - "8080:8080"
+      # Bound to localhost only. To reach the panel from your LAN use "8080:8080" - it then
+      # requires login (user "admin", password in server-data/.admin_password or ADMIN_PASSWORD).
+      - "127.0.0.1:8080:8080"
       # 直链模式批量预留 UDP 端口段 (供多实例并发直链使用，如 27015, 27025, 27035...)
       # Steam SDR 模式通过官方中继连接，免端口映射；若仅用 SDR 可注释此段
       - "27015-27065:27015-27065/udp"
     environment:
       # Web 控制台服务端口 (可选，默认 8080)
       - WEB_PORT=8080
+      # - ADMIN_PASSWORD=change-me   # optional; otherwise generated on first start
     volumes:
       # 持久化存储所有实例列表、独立存档、配置文件与共享模组
+      # The container runs as non-root uid/gid 1000: bind-mounted dirs must be owned by 1000 (chown 1000:1000 server-data server-game)
       - ./server-data:/server/data
       # 游戏服务端二进制文件 (SteamCMD 自动下载维护)
       - ./server-game:/server/game
