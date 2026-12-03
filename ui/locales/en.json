@@ -389,5 +389,8 @@
   "uiDiscordTestFail": "Test failed: {error}",
   "uiDiscordNoUrl": "Enter a webhook URL first",
   "uiEnabled": "Enabled",
-  "uiBadColor": "Use a color like #2ECC71"
+  "uiBadColor": "Use a color like #2ECC71",
+  "uiBadSteamId": "Enter the numeric 64-bit Steam ID (digits only)",
+  "uiAdminNote": "Takes effect after the server restarts.",
+  "uiPrivilege": "Privilege level {level}"
 }

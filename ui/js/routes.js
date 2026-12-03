@@ -5,6 +5,7 @@ export const NAV = [
   { route: 'config', key: 'navConfig' },
   { route: 'worlds', key: 'navWorlds' },
   { route: 'mods', key: 'navMods' },
+  { route: 'admins', key: 'navAdmins' },
   { route: 'discord', key: 'navDiscord' },
   { route: 'console', key: 'navLogs' },
 ];

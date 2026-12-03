@@ -389,5 +389,8 @@
   "uiDiscordTestFail": "测试失败：{error}",
   "uiDiscordNoUrl": "请先填写 Webhook 地址",
   "uiEnabled": "启用",
-  "uiBadColor": "请使用类似 #2ECC71 的颜色"
+  "uiBadColor": "请使用类似 #2ECC71 的颜色",
+  "uiBadSteamId": "请输入数字形式的 64 位 Steam ID（仅数字）",
+  "uiAdminNote": "服务器重启后生效。",
+  "uiPrivilege": "权限等级 {level}"
 }

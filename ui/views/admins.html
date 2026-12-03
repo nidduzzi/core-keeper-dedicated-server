@@ -1,0 +1,49 @@
+<section x-data="admins" x-cloak x-show="visible" aria-labelledby="h-admins">
+  <h1 id="h-admins" x-t="adminsTitle"></h1>
+  <p class="muted" x-t="adminsSubtitle"></p>
+  <p class="muted small" x-t="uiAdminNote"></p>
+  <p class="muted" x-cloak x-show="$store.app.noInstances" x-t="uiNoInstancesYet"></p>
+
+  <div x-cloak x-show="hasInstance">
+    <div class="card flush">
+      <table>
+        <thead><tr><th x-t="adminName"></th><th x-t="steamId"></th><th x-t="adminRole"></th><th></th></tr></thead>
+        <tbody>
+          <template x-for="a in rows" :key="a.steamIdStr">
+            <tr>
+              <td x-text="a.displayName"></td>
+              <td class="mono" x-text="a.steamIdStr"></td>
+              <td x-text="a.roleText"></td>
+              <td class="row-actions">
+                <button class="btn btn-small" @click="copyId(a)" x-t="copy"></button>
+                <button class="btn btn-small" @click="openEdit(a)" x-t="edit"></button>
+                <button class="btn btn-small btn-danger-text" @click="remove(a)" x-t="delete"></button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <p class="muted pad" x-cloak x-show="empty" x-t="noAdmins"></p>
+    </div>
+
+    <h2 x-t="addAdmin"></h2>
+    <form class="card form" @submit.prevent="add">
+      <label><span x-t="steamId"></span> <input x-model="form.steamId" inputmode="numeric" autocomplete="off" spellcheck="false" class="mono" required></label>
+      <label><span x-t="adminName"></span> <input x-model="form.name" maxlength="60"></label>
+      <label><span x-t="adminRole"></span>
+        <select x-model.number="form.privileges"><option value="2" x-t="fullAdmin"></option></select></label>
+      <p class="hint wide" x-t="fullAdminDesc"></p>
+      <p class="banner banner-error wide" x-cloak x-show="error" x-text="error"></p>
+      <div class="actions wide"><button class="btn btn-primary" :disabled="busy" x-t="addAdmin"></button></div>
+    </form>
+  </div>
+
+  <dialog x-ref="editDlg" aria-labelledby="ae-title" @cancel.prevent="closeEdit">
+    <h2 id="ae-title" x-t="adminName"></h2>
+    <form class="form form-dialog" @submit.prevent="saveEdit">
+      <p class="mono" x-text="edit.steamIdStr"></p>
+      <label><span x-t="adminName"></span> <input x-model="edit.name" maxlength="60"></label>
+      <div class="actions"><button type="button" class="btn" @click="closeEdit" x-t="cancel"></button><button class="btn btn-primary" x-t="save"></button></div>
+    </form>
+  </dialog>
+</section>

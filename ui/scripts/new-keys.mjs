@@ -56,5 +56,8 @@ export default {
   uiDiscordNoUrl: { en: 'Enter a webhook URL first', zh: '请先填写 Webhook 地址' },
   uiEnabled: { en: 'Enabled', zh: '启用' },
   uiBadColor: { en: 'Use a color like #2ECC71', zh: '请使用类似 #2ECC71 的颜色' },
+  uiBadSteamId: { en: 'Enter the numeric 64-bit Steam ID (digits only)', zh: '请输入数字形式的 64 位 Steam ID（仅数字）' },
+  uiAdminNote: { en: 'Takes effect after the server restarts.', zh: '服务器重启后生效。' },
+  uiPrivilege: { en: 'Privilege level {level}', zh: '权限等级 {level}' },
   uiMainNav: { en: 'Main', zh: '主导航' },
 };
