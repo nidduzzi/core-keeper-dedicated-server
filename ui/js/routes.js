@@ -2,6 +2,7 @@
 export const NAV = [
   { route: 'dashboard', key: 'navOverview' },
   { route: 'instances', key: 'navInstances' },
+  { route: 'worlds', key: 'navWorlds' },
   { route: 'console', key: 'navLogs' },
 ];
 export const ROUTES = NAV.map((n) => n.route);

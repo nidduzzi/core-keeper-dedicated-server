@@ -29,6 +29,24 @@ export const api = {
   del: (path, opts) => request('DELETE', path, opts),
 };
 
+// multipart upload with progress (fetch cannot report upload progress). onProgress gets 0..100.
+export function upload(path, formData, { instance, onProgress } = {}) {
+  return new Promise((resolve, reject) => {
+    const url = new URL(path, location.origin);
+    if (instance) url.searchParams.set('instance', instance);
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', url);
+    xhr.upload.onprogress = (e) => { if (onProgress && e.lengthComputable) onProgress(Math.round((e.loaded / e.total) * 100)); };
+    xhr.onerror = () => reject(new ApiError('network error', 0));
+    xhr.onload = () => {
+      if (xhr.status === 401) { location.reload(); return reject(new ApiError('unauthorized', 401)); }
+      if (xhr.status < 200 || xhr.status >= 300) return reject(new ApiError(xhr.responseText.trim() || xhr.statusText, xhr.status));
+      try { resolve(xhr.responseText ? JSON.parse(xhr.responseText) : null); } catch { resolve(xhr.responseText); }
+    };
+    xhr.send(formData);
+  });
+}
+
 export function wsUrl(path, instance) {
   const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
   const q = instance ? `?instance=${encodeURIComponent(instance)}` : '';

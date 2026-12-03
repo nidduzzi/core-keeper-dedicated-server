@@ -1,0 +1,69 @@
+<section x-data="worlds" x-cloak x-show="visible" aria-labelledby="h-worlds">
+  <h1 id="h-worlds" x-t="worldsTitle"></h1>
+  <p class="muted" x-t="worldsSubtitle"></p>
+  <p class="muted" x-cloak x-show="$store.app.noInstances" x-t="uiNoInstancesYet"></p>
+
+  <div x-cloak x-show="hasInstance">
+    <div class="card" x-cloak x-show="active">
+      <div class="card-head"><h2 x-text="activeTitle"></h2><span class="badge badge-running" x-t="activeBadge"></span></div>
+      <p class="banner banner-warn" x-cloak x-show="activePending" x-t="worldPendingGenerationTip"></p>
+    </div>
+
+    <div class="card flush">
+      <table>
+        <thead><tr><th x-t="uiSlot"></th><th x-t="uiColName"></th><th x-t="metricStatus"></th><th x-t="worldMode"></th><th x-t="uiSize"></th><th x-t="uiModified"></th><th></th></tr></thead>
+        <tbody>
+          <template x-for="w in rows" :key="w.index">
+            <tr :class="w.rowClass">
+              <td x-text="w.index"></td>
+              <td x-text="w.name"></td>
+              <td><span :class="w.badgeClass" x-text="w.badgeText"></span></td>
+              <td x-text="w.modeText"></td>
+              <td x-text="w.sizeText"></td>
+              <td x-text="w.modifiedText"></td>
+              <td class="row-actions">
+                <button class="btn btn-small" @click="switchTo(w)" :disabled="w.isActive" x-t="switchToWorld"></button>
+                <button class="btn btn-small" @click="openRename(w)" x-t="renameWorld"></button>
+                <a class="btn btn-small" :class="w.exportClass" :href="w.exportHref" download x-t="exportWorld"></a>
+                <button class="btn btn-small btn-danger-text" @click="remove(w)" :disabled="w.isActive" x-t="delete"></button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <p class="muted pad" x-cloak x-show="empty" x-t="uiNoWorlds"></p>
+    </div>
+
+    <h2 x-t="createWorld"></h2>
+    <form class="card form" @submit.prevent="create">
+      <label><span x-t="uiWorldName"></span> <input x-model="newWorld.name" maxlength="40" :placeholder="newWorldPlaceholder"></label>
+      <label><span x-t="uiSlotAuto"></span> <input type="number" min="0" max="29" x-model="newWorld.index"></label>
+      <label><span x-t="worldSeed"></span> <input type="number" x-model="newWorld.seed" x-t:placeholder="randomSeedHint"></label>
+      <label><span x-t="worldMode"></span>
+        <select x-model.number="newWorld.mode"><template x-for="m in modes" :key="m.value"><option :value="m.value" x-text="m.label"></option></template></select>
+      </label>
+      <div class="actions"><button class="btn btn-primary" :disabled="busy" x-t="createWorld"></button></div>
+    </form>
+
+    <h2 x-t="importWorldTitle"></h2>
+    <form class="card form" @submit.prevent="doImport">
+      <label><span x-t="uiWorldFile"></span> <input type="file" x-ref="file" @change="pick"></label>
+      <label><span x-t="uiWorldName"></span> <input x-model="imp.name" maxlength="40" :placeholder="importPlaceholder"></label>
+      <label><span x-t="worldSeed"></span> <input type="number" x-model="imp.seed" x-t:placeholder="randomSeedHint"></label>
+      <label><span x-t="worldMode"></span>
+        <select x-model.number="imp.mode"><template x-for="m in modes" :key="m.value"><option :value="m.value" x-text="m.label"></option></template></select>
+      </label>
+      <progress max="100" :value="progress" x-cloak x-show="uploading"></progress>
+      <p class="muted" x-cloak x-show="uploading" x-text="uploadText"></p>
+      <div class="actions"><button class="btn btn-primary" :disabled="uploading" x-t="importWorld"></button></div>
+    </form>
+  </div>
+
+  <dialog x-ref="renameDlg" aria-labelledby="rn-title" @cancel.prevent="closeRename">
+    <h2 id="rn-title" x-t="renameWorldTitle"></h2>
+    <form class="form form-dialog" @submit.prevent="saveRename">
+      <label><span x-t="worldNameInputHint"></span> <input x-model="rename.name" required maxlength="40"></label>
+      <div class="actions"><button type="button" class="btn" @click="closeRename" x-t="cancel"></button><button class="btn btn-primary" x-t="save"></button></div>
+    </form>
+  </dialog>
+</section>

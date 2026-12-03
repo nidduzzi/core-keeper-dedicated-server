@@ -362,5 +362,15 @@
   "uiThemeDark": "主题：深色",
   "uiDismiss": "关闭",
   "uiViewLoadFailed": "无法加载此页面",
-  "uiDeleteTrashNote": "“{name}”将从列表中移除。其世界和设置会被移到数据目录下的 .trash 文件夹，而不是直接删除，可手动恢复。"
+  "uiDeleteTrashNote": "“{name}”将从列表中移除。其世界和设置会被移到数据目录下的 .trash 文件夹，而不是直接删除，可手动恢复。",
+  "uiDeleteWorldTitle": "删除世界“{name}”？",
+  "uiDeleteWorldNote": "存档文件会被移到该实例的 backups 文件夹，而不是被清除。该存档位将被释放。",
+  "uiSlotAuto": "存档位（留空 = 下一个空位）",
+  "uiSize": "大小",
+  "uiModified": "修改时间",
+  "uiWorldFile": "世界文件 (.gzip, .world.gzip)",
+  "uiUploading": "上传中... {pct}%",
+  "uiNoWorlds": "还没有世界存档。",
+  "uiPickFileFirst": "请先选择文件",
+  "uiSlot": "存档位"
 }

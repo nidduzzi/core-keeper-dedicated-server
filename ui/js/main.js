@@ -5,6 +5,7 @@ import { registerUi } from './ui.js';
 import dashboard from './components/dashboard.js';
 import instances from './components/instances.js';
 import consoleView from './components/console.js';
+import worlds from './components/worlds.js';
 import langPicker from './components/lang-picker.js';
 
 // This module is listed before the Alpine script in index.html, so this listener is registered
@@ -23,5 +24,6 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('dashboard', dashboard);
   Alpine.data('instances', instances);
   Alpine.data('consoleView', consoleView);
+  Alpine.data('worlds', worlds);
   Alpine.data('langPicker', langPicker);
 });

@@ -362,5 +362,15 @@
   "uiThemeDark": "Theme: dark",
   "uiDismiss": "Dismiss",
   "uiViewLoadFailed": "Could not load this page",
-  "uiDeleteTrashNote": "\"{name}\" will be removed from the list. Its worlds and settings are moved to the .trash folder in the data directory, not deleted, so they can be recovered by hand."
+  "uiDeleteTrashNote": "\"{name}\" will be removed from the list. Its worlds and settings are moved to the .trash folder in the data directory, not deleted, so they can be recovered by hand.",
+  "uiDeleteWorldTitle": "Delete world \"{name}\"?",
+  "uiDeleteWorldNote": "The save file is moved to the backups folder of this instance, not erased. The slot becomes free.",
+  "uiSlotAuto": "Slot (empty = next free)",
+  "uiSize": "Size",
+  "uiModified": "Modified",
+  "uiWorldFile": "World file (.gzip, .world.gzip)",
+  "uiUploading": "Uploading... {pct}%",
+  "uiNoWorlds": "No world saves yet.",
+  "uiPickFileFirst": "Choose a file first",
+  "uiSlot": "Slot"
 }

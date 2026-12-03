@@ -25,8 +25,9 @@ body { background: var(--bg); color: var(--text); font: 15px/1.5 system-ui, -app
 .muted { color: var(--muted); }
 h1 { font-size: 1.4rem; margin: 0 0 var(--gap); } h2 { font-size: 1.1rem; margin: var(--gap) 0 8px; }
 
-.layout { display: grid; grid-template-columns: 200px 1fr; min-height: 100%; }
-.sidebar { background: var(--surface); border-right: 1px solid var(--border); padding: var(--gap); display: flex; flex-direction: column; gap: 4px; }
+.layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100%; }
+.layout > * { min-width: 0; }
+.sidebar { position: relative; background: var(--surface); border-right: 1px solid var(--border); padding: var(--gap); display: flex; flex-direction: column; gap: 4px; }
 .brand { font-weight: 700; margin-bottom: 12px; }
 .sidebar a { color: var(--text); text-decoration: none; padding: 8px 10px; border-radius: var(--radius); }
 .sidebar a:hover, .sidebar a:focus-visible { background: var(--bg); outline: none; }
@@ -71,7 +72,8 @@ tr:last-child td { border-bottom: 0; } .row-current { background: color-mix(in s
 .log-error { color: #ff7b72; } .log-warn { color: #e3b341; } .log-info { color: #79c0ff; }
 
 @media (max-width: 720px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .sidebar a { white-space: nowrap; }
   .sidebar { flex-direction: row; align-items: center; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; }
   .brand { margin: 0 12px 0 0; }
   main { padding: 16px; } .console-section { height: calc(100vh - 110px); }
@@ -107,3 +109,8 @@ dialog h2 { margin-top: 0; } dialog .actions { justify-content: flex-end; }
 .form-dialog { grid-template-columns: 1fr; min-width: min(380px, 80vw); }
 .form .hint { margin: -6px 0 0; font-size: .78rem; color: var(--muted); }
 .form label.check { flex-direction: row; align-items: center; gap: 8px; color: var(--text); }
+
+.pad { padding: 0 var(--gap); }
+a.btn { display: inline-block; text-decoration: none; } a.btn.disabled { opacity: .45; pointer-events: none; }
+progress { width: 100%; grid-column: 1 / -1; accent-color: var(--accent); }
+.form input[type=file] { padding: 5px; }

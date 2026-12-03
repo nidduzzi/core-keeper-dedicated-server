@@ -15,3 +15,16 @@ export function lineClass(line) {
   if (line.startsWith('[Manager]') || line.startsWith('[SteamCMD]')) return 'log-info';
   return '';
 }
+
+const lang = () => document.documentElement.lang || 'en';
+export function bytes(n) {
+  n = Number(n) || 0;
+  const units = ['B', 'KB', 'MB', 'GB'];
+  let i = 0;
+  while (n >= 1024 && i < units.length - 1) { n /= 1024; i++; }
+  return new Intl.NumberFormat(lang(), { maximumFractionDigits: i ? 1 : 0 }).format(n) + ' ' + units[i];
+}
+export function dateTime(iso) {
+  const d = new Date(iso);
+  return isNaN(d) ? '-' : new Intl.DateTimeFormat(lang(), { dateStyle: 'medium', timeStyle: 'short' }).format(d);
+}
