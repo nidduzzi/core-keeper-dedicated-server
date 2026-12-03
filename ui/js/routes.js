@@ -1,0 +1,7 @@
+// Sidebar entries, in order. A screen lives either inline in index.html or as views/<route>.html (lazy-loaded).
+export const NAV = [
+  { route: 'dashboard', key: 'navOverview' },
+  { route: 'instances', key: 'navInstances' },
+  { route: 'console', key: 'navLogs' },
+];
+export const ROUTES = NAV.map((n) => n.route);

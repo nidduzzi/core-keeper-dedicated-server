@@ -1,0 +1,11 @@
+<section x-data="consoleView" x-cloak x-show="visible" aria-labelledby="h-con" class="console-section">
+  <div class="card-head">
+    <h1 id="h-con" x-t="navLogs"></h1>
+    <span :class="stateClass" x-text="stateText"></span>
+    <span class="spacer"></span>
+    <button class="btn btn-small" @click="togglePause" x-text="pauseText"></button>
+    <button class="btn btn-small" @click="clear" x-t="clearLogs"></button>
+    <button class="btn btn-small" @click="download" x-t="uiDownload"></button>
+  </div>
+  <div class="console mono" x-ref="log" role="log" aria-live="off" tabindex="0"></div>
+</section>

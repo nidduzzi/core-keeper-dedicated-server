@@ -98,6 +98,7 @@ COPY --chown=steam:steam ui/index.html /server/ui/index.html
 COPY --chown=steam:steam ui/css /server/ui/css
 COPY --chown=steam:steam ui/js /server/ui/js
 COPY --chown=steam:steam ui/locales /server/ui/locales
+COPY --chown=steam:steam ui/views /server/ui/views
 COPY --from=ui-builder --chown=steam:steam /ui/vendor /server/ui/vendor
 COPY --from=go-builder --chmod=0755 /app/server/corekeeper-manager /usr/local/bin/corekeeper-manager
 COPY --chmod=0755 scripts/entrypoint.sh /usr/local/bin/entrypoint.sh

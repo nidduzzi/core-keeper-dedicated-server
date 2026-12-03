@@ -14,17 +14,24 @@
 <div class="layout">
   <nav class="sidebar" x-data="nav" x-t:aria-label="uiMainNav">
     <div class="brand">Core Keeper</div>
-    <a href="#/dashboard" :class="dashClass" :aria-current="dashCurrent" x-t="navOverview"></a>
-    <a href="#/instances" :class="instClass" :aria-current="instCurrent" x-t="navInstances"></a>
-    <a href="#/console" :class="consoleClass" :aria-current="consoleCurrent" x-t="navLogs"></a>
+    <template x-for="n in items" :key="n.route"><a :href="n.href" :class="n.cls" :aria-current="n.current" x-text="n.label"></a></template>
     <label class="lang" x-data="langPicker"><span class="sr-only" x-t="language"></span>
       <select :value="current" @change="change" x-t:aria-label="language">
         <template x-for="l in languages" :key="l.code"><option :value="l.code" :selected="l.code === current" x-text="l.label"></option></template>
       </select>
     </label>
+    <button class="btn btn-small theme-btn" @click="cycleTheme" x-text="themeLabel"></button>
   </nav>
 
   <main>
+    <div class="topbar" x-data="topbar" x-cloak x-show="hasInstances">
+      <label class="picker"><span class="sr-only" x-t="navInstances"></span>
+        <select :value="currentId" @change="change" x-t:aria-label="navInstances">
+          <template x-for="i in instances" :key="i.id"><option :value="i.id" :selected="i.isCurrent" x-text="i.name"></option></template>
+        </select>
+      </label>
+      <button class="pill" x-cloak x-show="restartPending" @click="askRestart" x-t="restartPendingPill"></button>
+    </div>
     <p class="banner banner-error" x-data x-cloak x-show="$store.app.error" x-text="$store.app.error"></p>
 
     <!-- Dashboard -->
@@ -97,19 +104,28 @@
       </form>
     </section>
 
-    <!-- Console -->
-    <section x-data="consoleView" x-cloak x-show="visible" aria-labelledby="h-con" class="console-section">
-      <div class="card-head">
-        <h1 id="h-con" x-t="navLogs"></h1>
-        <span :class="stateClass" x-text="stateText"></span>
-        <span class="spacer"></span>
-        <button class="btn btn-small" @click="togglePause" x-text="pauseText"></button>
-        <button class="btn btn-small" @click="clear" x-t="clearLogs"></button>
-        <button class="btn btn-small" @click="download" x-t="uiDownload"></button>
-      </div>
-      <div class="console mono" x-ref="log" role="log" aria-live="off" tabindex="0"></div>
-    </section>
+    <!-- Console (views/console.html, loaded on first visit) -->
+    <div x-data="lazyView('console')" x-cloak x-show="visible"></div>
   </main>
 </div>
+
+<div class="toasts" x-data="toasts" aria-live="polite">
+  <template x-for="m in list" :key="m.id">
+    <div :class="m.cls" role="status"><span x-text="m.text"></span><button class="x" @click="dismiss(m.id)" x-t:aria-label="uiDismiss">&times;</button></div>
+  </template>
+</div>
+
+<dialog x-data="confirmDialog" @cancel.prevent="no" @click.self="no" aria-labelledby="cd-title">
+  <h2 id="cd-title" x-text="s.title"></h2>
+  <p x-text="s.message"></p>
+  <div class="actions"><button class="btn" @click="no" x-t="cancel"></button><button :class="s.cls" @click="yes" x-text="s.confirmText"></button></div>
+</dialog>
+
+<dialog x-data="restartDialog" @cancel.prevent="later" @click.self="later" aria-labelledby="rd-title">
+  <h2 id="rd-title" x-t="restartPromptTitle"></h2>
+  <p x-text="s.reason"></p>
+  <p class="muted" x-t="restartPromptNotice"></p>
+  <div class="actions"><button class="btn" @click="later" x-t="restartLater"></button><button class="btn btn-primary" @click="now" x-t="restartNow"></button></div>
+</dialog>
 </body>
 </html>

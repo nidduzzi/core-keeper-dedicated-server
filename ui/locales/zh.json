@@ -356,5 +356,10 @@
   "uiNoInstance": "无实例",
   "uiResumeScroll": "恢复滚动",
   "uiDownload": "下载",
-  "uiMainNav": "主导航"
+  "uiMainNav": "主导航",
+  "uiThemeSystem": "主题：跟随系统",
+  "uiThemeLight": "主题：浅色",
+  "uiThemeDark": "主题：深色",
+  "uiDismiss": "关闭",
+  "uiViewLoadFailed": "无法加载此页面"
 }

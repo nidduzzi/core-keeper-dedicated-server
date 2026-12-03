@@ -1,6 +1,7 @@
 import { registerStore } from './store.js';
 import { installI18n } from './i18n.js';
-import nav from './components/nav.js';
+import { nav, topbar, confirmDialog, restartDialog, toasts, lazyView } from './components/shell.js';
+import { registerUi } from './ui.js';
 import dashboard from './components/dashboard.js';
 import instances from './components/instances.js';
 import consoleView from './components/console.js';
@@ -12,7 +13,13 @@ document.addEventListener('alpine:init', () => {
   const Alpine = window.Alpine;
   installI18n(Alpine);
   registerStore(Alpine);
+  registerUi(Alpine);
   Alpine.data('nav', nav);
+  Alpine.data('topbar', topbar);
+  Alpine.data('confirmDialog', confirmDialog);
+  Alpine.data('restartDialog', restartDialog);
+  Alpine.data('toasts', toasts);
+  Alpine.data('lazyView', lazyView);
   Alpine.data('dashboard', dashboard);
   Alpine.data('instances', instances);
   Alpine.data('consoleView', consoleView);

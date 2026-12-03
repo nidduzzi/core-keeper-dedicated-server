@@ -356,5 +356,10 @@
   "uiNoInstance": "No instance",
   "uiResumeScroll": "Resume scroll",
   "uiDownload": "Download",
-  "uiMainNav": "Main"
+  "uiMainNav": "Main",
+  "uiThemeSystem": "Theme: system",
+  "uiThemeLight": "Theme: light",
+  "uiThemeDark": "Theme: dark",
+  "uiDismiss": "Dismiss",
+  "uiViewLoadFailed": "Could not load this page"
 }

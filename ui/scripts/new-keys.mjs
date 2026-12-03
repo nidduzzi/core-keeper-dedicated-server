@@ -23,5 +23,10 @@ export default {
   uiNoInstance: { en: 'No instance', zh: '无实例' },
   uiResumeScroll: { en: 'Resume scroll', zh: '恢复滚动' },
   uiDownload: { en: 'Download', zh: '下载' },
+  uiThemeSystem: { en: 'Theme: system', zh: '主题：跟随系统' },
+  uiThemeLight: { en: 'Theme: light', zh: '主题：浅色' },
+  uiThemeDark: { en: 'Theme: dark', zh: '主题：深色' },
+  uiDismiss: { en: 'Dismiss', zh: '关闭' },
+  uiViewLoadFailed: { en: 'Could not load this page', zh: '无法加载此页面' },
   uiMainNav: { en: 'Main', zh: '主导航' },
 };

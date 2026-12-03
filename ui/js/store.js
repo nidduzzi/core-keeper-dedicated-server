@@ -1,6 +1,7 @@
 import { api } from './api.js';
 import { uptime } from './format.js';
 import { t } from './i18n.js';
+import { ROUTES } from './routes.js';
 
 const STATES = ['running', 'stopped', 'starting', 'stopping', 'updating'];
 const STATE_KEYS = { running: 'instanceRunning', stopped: 'instanceStopped', starting: 'instanceStarting', stopping: 'instanceStopping', updating: 'updating' };
@@ -8,7 +9,6 @@ export const statusLabel = (st) => (STATES.includes(st) ? t(STATE_KEYS[st]) : t(
 export const modeLabel = (mode, port) => (mode === 'direct' ? t('uiModeDirect', { port }) : t('uiModeSdr'));
 
 const STORAGE_KEY = 'ck.currentInstance';
-const ROUTES = ['dashboard', 'instances', 'console'];
 
 function load(key) { try { return localStorage.getItem(key) || ''; } catch { return ''; } }
 function save(key, v) { try { localStorage.setItem(key, v); } catch { /* storage may be blocked */ } }
