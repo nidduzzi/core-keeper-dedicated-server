@@ -1461,7 +1461,7 @@ func main() {
 	mux.HandleFunc("/ui", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/ui/", http.StatusMovedPermanently)
 	})
-	mux.Handle("/ui/", http.StripPrefix("/ui/", http.FileServer(http.Dir(*uiDir))))
+	mux.Handle("/ui/", uiHandler(*uiDir))
 
 	// Static SPA handler for Flutter Web with safe asset routing
 	fileServer := http.FileServer(http.Dir(*webDir))

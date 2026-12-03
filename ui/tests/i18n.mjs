@@ -28,7 +28,7 @@ ok('language persists across reload', (await page.evaluate(() => document.docume
 
 await page.selectOption('.lang select', 'en');
 await page.waitForFunction(() => document.documentElement.lang === 'en');
-ok('en labels', (await nav(0)) === 'Overview' && (await nav(2)) === 'Live Logs');
+ok('en labels', (await nav(0)) === 'Overview' && (await page.locator('.sidebar a[href="#/console"]').innerText()) === 'Live Logs');
 await page.goto(base + '#/instances');
 ok('x-t:placeholder translates attributes', (await page.locator('input[placeholder]').first().getAttribute('placeholder')) === 'same as name');
 
