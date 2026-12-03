@@ -126,3 +126,11 @@ dialog p { white-space: pre-line; }
 .scope { display: grid; gap: 8px; } .scope h3, .clash h3 { margin: 0; font-size: .9rem; }
 .clash { display: grid; gap: 10px; } .card.inner { background: var(--bg); margin: 0; }
 .actions .spacer { flex: 1; }
+
+.event h3 { margin: 0; font-size: 1rem; }
+.color-row { display: flex; gap: 8px; align-items: center; } .color-row input[type=color] { width: 44px; height: 34px; padding: 2px; flex: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.chip { font-size: .78rem; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg); color: var(--text); cursor: pointer; }
+.chip:hover, .chip:focus-visible { border-color: var(--accent); outline: none; }
+.form textarea { font: inherit; padding: 7px 9px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg); color: var(--text); resize: vertical; }
+form > .card + .card, form > h2 + p + .card { margin-top: 0; }

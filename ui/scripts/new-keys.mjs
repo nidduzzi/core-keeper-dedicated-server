@@ -51,5 +51,10 @@ export default {
   uiClashFail: { en: 'Clash connection failed: {error}', zh: 'Clash 连接失败：{error}' },
   uiShowSecret: { en: 'Show secrets', zh: '显示密钥' },
   uiNetworkSection: { en: 'Network and room', zh: '网络与房间' },
+  uiDiscordTestOk: { en: 'Test message sent ({ms} ms)', zh: '测试消息已发送（{ms} ms）' },
+  uiDiscordTestFail: { en: 'Test failed: {error}', zh: '测试失败：{error}' },
+  uiDiscordNoUrl: { en: 'Enter a webhook URL first', zh: '请先填写 Webhook 地址' },
+  uiEnabled: { en: 'Enabled', zh: '启用' },
+  uiBadColor: { en: 'Use a color like #2ECC71', zh: '请使用类似 #2ECC71 的颜色' },
   uiMainNav: { en: 'Main', zh: '主导航' },
 };

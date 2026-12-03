@@ -384,5 +384,10 @@
   "uiClashNodeInfo": "Node: {node} ({type}), {delay} ms",
   "uiClashFail": "Clash connection failed: {error}",
   "uiShowSecret": "Show secrets",
-  "uiNetworkSection": "Network and room"
+  "uiNetworkSection": "Network and room",
+  "uiDiscordTestOk": "Test message sent ({ms} ms)",
+  "uiDiscordTestFail": "Test failed: {error}",
+  "uiDiscordNoUrl": "Enter a webhook URL first",
+  "uiEnabled": "Enabled",
+  "uiBadColor": "Use a color like #2ECC71"
 }

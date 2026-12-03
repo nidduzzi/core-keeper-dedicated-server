@@ -384,5 +384,10 @@
   "uiClashNodeInfo": "节点：{node}（{type}），{delay} ms",
   "uiClashFail": "Clash 连接失败：{error}",
   "uiShowSecret": "显示密钥",
-  "uiNetworkSection": "网络与房间"
+  "uiNetworkSection": "网络与房间",
+  "uiDiscordTestOk": "测试消息已发送（{ms} ms）",
+  "uiDiscordTestFail": "测试失败：{error}",
+  "uiDiscordNoUrl": "请先填写 Webhook 地址",
+  "uiEnabled": "启用",
+  "uiBadColor": "请使用类似 #2ECC71 的颜色"
 }

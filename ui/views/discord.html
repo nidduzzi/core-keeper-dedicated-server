@@ -1,0 +1,46 @@
+<section x-data="discord" x-cloak x-show="visible" aria-labelledby="h-discord">
+  <h1 id="h-discord" x-t="discordWebhookSection"></h1>
+  <p class="muted" x-t="discordWebhookSectionDesc"></p>
+  <p class="muted" x-cloak x-show="$store.app.noInstances" x-t="uiNoInstancesYet"></p>
+
+  <form x-cloak x-show="ready" @submit.prevent="save">
+    <div class="card form">
+      <label class="check wide"><input type="checkbox" x-model="d.enabled"> <span><strong x-t="enableDiscordWebhook"></strong><br><span class="muted small" x-t="enableDiscordWebhookDesc"></span></span></label>
+      <label class="wide"><span x-t="discordWebhookUrl"></span> <input :type="secretType" x-model="d.webhookUrl" autocomplete="off" spellcheck="false" x-t:placeholder="discordWebhookUrlHint"></label>
+      <label><span x-t="discordBotName"></span> <input x-model="d.botName" maxlength="80" x-t:placeholder="discordBotNameHint"></label>
+      <label><span x-t="discordAvatarUrl"></span> <input x-model="d.avatarUrl" autocomplete="off" x-t:placeholder="discordAvatarUrlHint"></label>
+      <p class="banner wide" :class="testClass" x-cloak x-show="testResult" x-text="testResult"></p>
+      <div class="actions wide">
+        <label class="check"><input type="checkbox" x-model="showSecrets"> <span x-t="uiShowSecret"></span></label>
+        <span class="spacer"></span>
+        <button type="button" class="btn" @click="test" :disabled="testing" x-text="testLabel"></button>
+      </div>
+    </div>
+
+    <h2 x-t="discordMsgEvents"></h2>
+    <p class="muted" x-t="discordMsgEventsDesc"></p>
+    <template x-for="m in msgs" :key="m.key">
+      <div class="card form event">
+        <div class="card-head wide">
+          <h3 x-text="m.label"></h3>
+          <label class="check"><input type="checkbox" x-model="m.enabled"> <span x-t="uiEnabled"></span></label>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-small" @click="reset(m.key)" x-t="discordResetDefault"></button>
+        </div>
+        <label><span x-t="discordColor"></span>
+          <span class="color-row"><input type="color" :value="m.swatch" @input="setColor(m.key, $event)" :aria-label="m.label"> <input x-model="m.color" maxlength="7" class="mono" spellcheck="false"></span></label>
+        <label><span x-t="discordMsgTitle"></span> <input x-model="m.title" maxlength="256"></label>
+        <label class="wide"><span x-t="discordMsgDesc"></span> <textarea rows="5" :id="m.descId" x-model="m.description"></textarea></label>
+        <div class="wide chips">
+          <span class="muted small" x-t="discordAvailVars"></span>
+          <template x-for="v in m.vars" :key="v">
+            <button type="button" class="chip mono" @click="insert(m.key, v)" x-text="'{' + v + '}'"></button>
+          </template>
+        </div>
+      </div>
+    </template>
+
+    <p class="banner banner-error" x-cloak x-show="error" x-text="error"></p>
+    <div class="actions"><button class="btn btn-primary" :disabled="saving" x-t="save"></button></div>
+  </form>
+</section>
