@@ -174,3 +174,30 @@ func NotifyDiscordEvent(cfg ServerConfig, eventKey string, vars map[string]strin
 	}()
 }
 
+
+// DiscordEventInfo describes one notification event and the {placeholders} its templates can use.
+type DiscordEventInfo struct {
+	Key  string   `json:"key"`
+	Vars []string `json:"vars"`
+}
+
+// DiscordDefaults is what GET /api/discord/defaults returns, so UIs do not have to copy the default
+// templates or the placeholder list.
+type DiscordDefaults struct {
+	Config DiscordConfig      `json:"config"`
+	Events []DiscordEventInfo `json:"events"`
+}
+
+// discordEvents lists the events in display order. Keep the vars in sync with the vars maps passed to
+// NotifyDiscordEvent in process.go (a test checks the default templates only use listed vars).
+var discordEvents = []DiscordEventInfo{
+	{Key: "server_online", Vars: []string{"server_name", "game_id", "network_mode", "world_name", "world_index", "max_players"}},
+	{Key: "server_offline", Vars: []string{"server_name", "uptime"}},
+	{Key: "server_crashed", Vars: []string{"server_name", "exit_code", "error_log"}},
+	{Key: "player_join", Vars: []string{"player_name", "server_name"}},
+	{Key: "player_leave", Vars: []string{"player_name", "server_name"}},
+}
+
+func discordDefaults() DiscordDefaults {
+	return DiscordDefaults{Config: DefaultDiscordConfig(), Events: discordEvents}
+}
