@@ -372,5 +372,10 @@
   "uiUploading": "Uploading... {pct}%",
   "uiNoWorlds": "No world saves yet.",
   "uiPickFileFirst": "Choose a file first",
-  "uiSlot": "Slot"
+  "uiSlot": "Slot",
+  "uiInstalling": "Installing... (large mods can take a while)",
+  "uiShow": "Show",
+  "uiHide": "Hide",
+  "uiDeleteModNote": "The mod is moved to the .trash folder in the data directory, not erased, so it can be recovered by hand.",
+  "uiModEnabledToggle": "Enabled for this instance"
 }

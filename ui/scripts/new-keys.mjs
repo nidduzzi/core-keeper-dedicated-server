@@ -39,5 +39,10 @@ export default {
   uiNoWorlds: { en: 'No world saves yet.', zh: '还没有世界存档。' },
   uiPickFileFirst: { en: 'Choose a file first', zh: '请先选择文件' },
   uiSlot: { en: 'Slot', zh: '存档位' },
+  uiInstalling: { en: 'Installing... (large mods can take a while)', zh: '安装中...（大型模组可能需要一些时间）' },
+  uiShow: { en: 'Show', zh: '显示' },
+  uiHide: { en: 'Hide', zh: '隐藏' },
+  uiDeleteModNote: { en: 'The mod is moved to the .trash folder in the data directory, not erased, so it can be recovered by hand.', zh: '该模组会被移到数据目录下的 .trash 文件夹，而不是被清除，可手动恢复。' },
+  uiModEnabledToggle: { en: 'Enabled for this instance', zh: '对此实例启用' },
   uiMainNav: { en: 'Main', zh: '主导航' },
 };

@@ -372,5 +372,10 @@
   "uiUploading": "上传中... {pct}%",
   "uiNoWorlds": "还没有世界存档。",
   "uiPickFileFirst": "请先选择文件",
-  "uiSlot": "存档位"
+  "uiSlot": "存档位",
+  "uiInstalling": "安装中...（大型模组可能需要一些时间）",
+  "uiShow": "显示",
+  "uiHide": "隐藏",
+  "uiDeleteModNote": "该模组会被移到数据目录下的 .trash 文件夹，而不是被清除，可手动恢复。",
+  "uiModEnabledToggle": "对此实例启用"
 }

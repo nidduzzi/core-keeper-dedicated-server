@@ -1,0 +1,65 @@
+<section x-data="mods" x-cloak x-show="visible" aria-labelledby="h-mods">
+  <div class="card-head">
+    <h1 id="h-mods" x-t="modsTitle"></h1>
+    <span class="spacer"></span>
+    <button class="pill" :class="modioClass" @click="openModio" :title="modioHint" x-text="modioText"></button>
+  </div>
+  <p class="muted" x-t="modsSubtitle"></p>
+  <p class="muted" x-t="sharedModsNotice"></p>
+  <p class="muted" x-cloak x-show="$store.app.noInstances" x-t="uiNoInstancesYet"></p>
+
+  <div x-cloak x-show="hasInstance">
+    <form class="card form" @submit.prevent="install">
+      <label class="wide"><span x-t="modIdOrUrl"></span> <input x-model="target" autocomplete="off" spellcheck="false"></label>
+      <p class="hint" x-t="modInstallSteamNotice"></p>
+      <p class="muted" x-cloak x-show="installing" x-t="uiInstalling"></p>
+      <div class="actions"><button class="btn btn-primary" :disabled="installing || !target.trim()" x-t="installMod"></button></div>
+    </form>
+
+    <form class="card form" @submit.prevent="doUpload">
+      <label class="wide"><span x-t="uploadModZip"></span> <input type="file" accept=".zip,application/zip" x-ref="file" @change="pick"></label>
+      <progress max="100" :value="progress" x-cloak x-show="uploading"></progress>
+      <div class="actions"><button class="btn" :disabled="uploading || !file" x-t="uploadModZip"></button></div>
+    </form>
+
+    <div class="card flush">
+      <table>
+        <thead><tr><th x-t="modEnabled"></th><th x-t="uiColName"></th><th x-t="modSource"></th><th x-t="uiSize"></th><th></th></tr></thead>
+        <tbody>
+          <template x-for="m in rows" :key="m.id">
+            <tr>
+              <td><input type="checkbox" :checked="m.enabled" @change="toggle(m, $event)" :aria-label="m.toggleLabel"></td>
+              <td class="wrap"><strong x-text="m.name"></strong> <span class="muted" x-text="m.metaText"></span>
+                <div class="muted small" x-cloak x-show="m.description" x-text="m.description"></div></td>
+              <td><span x-text="m.sourceText"></span>
+                <a class="small" x-cloak x-show="m.pageHref" :href="m.pageHref" target="_blank" rel="noopener noreferrer" x-t="viewModPage"></a></td>
+              <td x-text="m.sizeText"></td>
+              <td class="row-actions">
+                <button class="btn btn-small" x-cloak x-show="m.canUpdate" @click="update(m)" :disabled="m.busy" x-text="m.updateText"></button>
+                <button class="btn btn-small btn-danger-text" @click="remove(m)" x-t="delete"></button>
+              </td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+      <p class="muted pad" x-cloak x-show="empty" x-t="noMods"></p>
+    </div>
+    <p class="muted small" x-text="ratioText"></p>
+  </div>
+
+  <dialog x-ref="modioDlg" aria-labelledby="mi-title" @cancel.prevent="closeModio">
+    <h2 id="mi-title" x-t="modioConfig"></h2>
+    <p class="muted" x-t="modioConfigDesc"></p>
+    <form class="form form-dialog" @submit.prevent="saveModio">
+      <label><span x-t="modioApiKey"></span>
+        <input :type="keyType" x-model="modio.key" autocomplete="off" spellcheck="false" x-t:placeholder="modioApiKeyHint"></label>
+      <p class="hint"><span x-t="modioApiKeyHelp"></span> <button type="button" class="link" @click="toggleKey" x-text="keyToggleText"></button></p>
+      <p class="banner" :class="modio.resultClass" x-cloak x-show="modio.result" x-text="modio.result"></p>
+      <div class="actions">
+        <button type="button" class="btn" @click="closeModio" x-t="cancel"></button>
+        <button type="button" class="btn" @click="testModio" :disabled="modio.testing" x-t="modioTestConnection"></button>
+        <button class="btn btn-primary" x-t="save"></button>
+      </div>
+    </form>
+  </dialog>
+</section>
