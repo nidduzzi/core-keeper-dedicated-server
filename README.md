@@ -9,12 +9,12 @@ English | [简体中文](README_zh-CN.md)
 ![Core Keeper Dedicated Server](https://img.shields.io/badge/Core%20Keeper-Dedicated%20Server-orange?style=flat-square&logo=steam)
 ![Steam App ID](https://img.shields.io/badge/Steam%20AppID-1963720-blue?style=flat-square)
 ![Network Mode](https://img.shields.io/badge/Network%20Mode-Steam%20SDR%20%7C%20Direct-green?style=flat-square)
-![Flutter Web](https://img.shields.io/badge/Web%20UI-Flutter%203.47%2B-02569B?style=flat-square&logo=flutter)
+![Alpine.js](https://img.shields.io/badge/Web%20UI-Alpine.js-8BC0D0?style=flat-square&logo=alpinedotjs)
 [![Docker Pulls](https://img.shields.io/docker/pulls/libzonda/core-keeper-dedicated-server?style=flat-square&logo=docker)](https://hub.docker.com/r/libzonda/core-keeper-dedicated-server)
 ![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker)
 ![License](https://img.shields.io/badge/License-AGPL--3.0-blue?style=flat-square)
 
-An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server**, featuring **Multi-Instance Support**, **Steam SDR relay (no port forwarding required)**, **Direct Connect**, and a modern **Flutter Web management dashboard**.
+An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server**, featuring **Multi-Instance Support**, **Steam SDR relay (no port forwarding required)**, **Direct Connect**, and a lightweight **Alpine.js web management dashboard**.
 
 </div>
 
@@ -25,9 +25,10 @@ An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server*
 > - 🔒 **The web panel is no longer open to everyone.** It binds to `127.0.0.1` by default; when bound to a network address it requires a login (user `admin`), and cross-site requests and WebSocket connections are rejected (the wildcard CORS policy was removed).
 > - 🗑️ **Deletes are recoverable.** Deleting an instance or world moves its data into a `.trash` folder instead of erasing it.
 > - 👤 **The container runs as a non-root user**, with ownership fixed at build time.
-> - 📌 **Dependencies are pinned** (base images by version and digest, GitHub Actions by commit SHA, Flutter by lockfile) and Dependabot proposes updates.
+> - 📌 **Dependencies are pinned** (base images by version and digest, GitHub Actions by commit SHA, npm packages by exact version and lockfile) and Dependabot proposes updates with a 7-day cooldown.
+> - 🪶 **The Flutter web UI was replaced** by an Alpine.js dashboard (same JSON API, all seven languages, no Flutter toolchain, much faster builds and a smaller image). The desktop clients were dropped; use the browser or install the page as a PWA.
 >
-> Published Docker images and desktop builds referenced below belong to the upstream project, not this fork. Build this fork from source (`docker compose up -d --build`).
+> Published Docker images and any desktop builds referenced in the upstream docs belong to the upstream project, not this fork. Build this fork from source (`docker compose up -d --build`).
 
 <div align="center">
 
@@ -41,7 +42,7 @@ An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server*
 
 ## 🌟 Highlights & Features
 
-- 🖥️ **Full Web Visual Management**: Complete browser-based GUI built with Flutter Web. Control server lifecycle, view real-time WebSocket console logs, configure server parameters, and monitor process metrics with zero terminal operations.
+- 🖥️ **Full Web Visual Management**: Complete browser-based GUI built with Alpine.js. Control server lifecycle, view real-time WebSocket console logs, configure server parameters, and monitor process metrics with zero terminal operations.
 - 🏢 **Multi-Instance Management**: Run multiple isolated server instances simultaneously in a single container. Easily create, switch, start/stop, and configure instances with dedicated worlds, ports, admins, and runtime sandboxes.
 - 🚀 **Dual Network Modes (SDR / Direct Connect)**:
   - **Steam SDR (Default)**: Official Steam Datagram Relay. Generates a Game ID on launch—join directly with **no public IP or router port forwarding required**.
@@ -54,7 +55,6 @@ An all-in-one, production-ready Docker image for **Core Keeper Dedicated Server*
   - **Mod.io Platform**: Built-in Mod.io REST API integration with global API key configuration, supporting mod search, installation via links/slugs, and one-click auto-updates across all instances.
   - **Local Upload**: Upload local `.zip` mod packages with automatic manifest parsing and deployment.
 - 🔔 **Discord Webhook Notifications**: Built-in Discord Webhook integration per instance. Real-time notifications for server online/offline, crashes (with error log excerpt), and player join/leave events. Fully customizable embed colors, titles, and message templates with one-click test notification and optional proxy routing support.
-- 💻 **Cross-Platform Desktop Clients (Windows, Linux, macOS)**: Standalone desktop apps with built-in server daemon and Flutter GUI are available directly on GitHub Releases. Control remote servers or host locally on Windows/Linux/macOS with zero installation.
 
 ---
 
@@ -127,18 +127,6 @@ Open **`http://localhost:8080`** in your browser (log in as `admin`; the generat
 
 ---
 
-## 💻 Native Desktop Clients (Windows, Linux, macOS)
-
-Don't want to use Docker? Standalone desktop applications with an embedded server daemon and Flutter GUI are available directly on GitHub Releases:
-
-| Platform | Package | Architecture | Description |
-|---|---|---|---|
-| **Windows** | [`CoreKeeperManager-Windows-x64.zip`](https://github.com/libzonda/core-keeper-dedicated-server/releases/latest) | x64 (amd64) | Win32 desktop application + Go server daemon + `start-windows.bat` |
-| **Linux** | [`CoreKeeperManager-Linux-x64.tar.gz`](https://github.com/libzonda/core-keeper-dedicated-server/releases/latest) | x64 (amd64) | GTK desktop application + Go server daemon + `start-linux.sh` |
-| **macOS** | [`CoreKeeperManager-macOS-Universal.zip`](https://github.com/libzonda/core-keeper-dedicated-server/releases/latest) | Universal (Apple Silicon & Intel) | `CoreKeeperManager.app` bundle + Universal Go daemon + `start-macos.command` |
-
----
-
 ## 🏢 Multi-Instance Setup & Networking
 
 The system supports running multiple server instances concurrently:
@@ -184,23 +172,22 @@ The system supports running multiple server instances concurrently:
 
 ## ⚡ Lightweight UI
 
-A second, much lighter dashboard is served at **`/ui/`** (e.g. `http://localhost:8080/ui/`). It is plain HTML, hand-written CSS and ES modules on top of [Alpine.js](https://alpinejs.dev) (CSP build) and [i18next](https://www.i18next.com), installed from npm at build time with exact pins and copied into the image, so it works offline (see `ui/DEPENDENCIES.md`). It talks to the same JSON API as the Flutter app. No bundler, no Flutter, roughly 200 KB with all seven languages.
+A second, much lighter dashboard is served at **`/ui/`** (e.g. `http://localhost:8080/ui/`). It is plain HTML, hand-written CSS and ES modules on top of [Alpine.js](https://alpinejs.dev) (CSP build) and [i18next](https://www.i18next.com), installed from npm at build time with exact pins and copied into the image, so it works offline (see `ui/DEPENDENCIES.md`). It talks to the manager's JSON API. No bundler, no framework runtime beyond Alpine, roughly 200 KB with all seven languages.
 
 - **Screens:** dashboard (controls with confirmations, Game ID with copy, SteamCMD update), instances (create, edit, restart, delete), config (network, proxy, Clash), worlds (create, rename, switch, import with progress, export, delete), mods (install, upload, toggle, update, delete, Mod.io key), admins, Discord (events, colours, variable chips, test), live console (WebSocket, 3000-line cap, pause/clear/download) and About.
-- **Languages:** 中文, English, Español, Français, 日本語, 한국어, Русский via i18next (`ui/locales/*.json`, same language and theme keys as the Flutter app). Strings that only exist in the new UI are available in English and Chinese for now and fall back to English elsewhere. Messages generated by the server itself (for example proxy and webhook test results) are still Chinese; the UI builds its own text from the structured fields instead.
+- **Languages:** 中文, English, Español, Français, 日本語, 한국어, Русский via i18next (`ui/locales/*.json`, language and theme choices are stored in `ck_app_language` and `ck_theme_mode`). Strings that only exist in the new UI are available in English and Chinese for now and fall back to English elsewhere. Messages generated by the server itself (for example proxy and webhook test results) are still Chinese; the UI builds its own text from the structured fields instead.
 - **Safer by design:** deletes (instances, worlds, mods) move data to a `.trash` or backup folder; saving one form never resets settings it does not show; secrets are masked with a reveal toggle; Steam IDs stay strings; log text is only ever inserted as text.
 - **Locked down:** `/ui/` is served with a strict Content-Security-Policy (same origin only, no inline script or style, no eval) and the same login as the rest of the panel.
 - **Installable:** it has a web app manifest, so browsers offer to install it, but only on `localhost` or over HTTPS. Plain `http://<lan-ip>:8080` just opens in a tab.
 - **Tests:** `cd ui && npm ci --ignore-scripts && npm run vendor`, then run any `tests/*.mjs` (headless Chromium via `playwright-core`; see the usage line at the top of each file). CI runs all of them plus the dependency and locale checks.
-- The Flutter UI remains at `/`.
+- `/` redirects to `/ui/`. The Flutter UI is gone; the old `web/` sources are in git history.
 
 ## 🔒 Security
 
 - **Bind address:** `BIND_ADDR` defaults to `127.0.0.1` (local only). The Docker image sets `0.0.0.0` inside the container, and `docker-compose.yml` publishes the port on `127.0.0.1` only. To use the panel from your LAN, change the mapping to `"8080:8080"`.
-- **Login:** HTTP Basic auth, user **`admin`**. Set `ADMIN_PASSWORD`, or leave it empty and a random password is generated on first start and stored in `<data>/.admin_password` (mode 0600, also printed in the container log once). With a loopback bind and no `ADMIN_PASSWORD`, login is off so the local desktop app keeps working.
+- **Login:** HTTP Basic auth, user **`admin`**. Set `ADMIN_PASSWORD`, or leave it empty and a random password is generated on first start and stored in `<data>/.admin_password` (mode 0600, also printed in the container log once). With a loopback bind and no `ADMIN_PASSWORD`, login is off.
 - **Use HTTPS if the panel is reachable beyond a trusted network.** Basic auth sends the password with every request; put the panel behind a TLS reverse proxy for anything but a home LAN.
 - **Cross-site protection:** state-changing requests and WebSocket connections whose `Origin` doesn't match the panel's host are rejected.
-- **Known limitation:** the desktop client's *remote* mode does not send credentials yet, so it can't connect to a panel that has login enabled. Use the web dashboard.
 - **Recovering deleted data:** deleted instances and worlds are in `<data>/.trash/` (instances) and `<data>/instances/<id>/.trash/` (world files). Move the folder back and restart the manager. The trash is never emptied automatically.
 - **Container user:** runs as `steam` (UID/GID 1000 by default; override with `--build-arg UID=… --build-arg GID=…`). Bind-mounted `server-data` / `server-game` must be owned by that UID, or use named volumes. Rootless Podman: `--userns=keep-id`.
 
@@ -211,7 +198,7 @@ A single `Dockerfile` builds two images, chosen with the `VARIANT` build arg:
 | Variant | Build | Contents | Size |
 | :--- | :--- | :--- | :--- |
 | `headless` (default) | `docker build -t core-keeper .` | Game server only, configured by environment variables (`NETWORK_MODE`, `WORLD_INDEX`, `WORLD_NAME`, `PORT`, `SERVER_PASSWORD`, `GAME_ID`, `MAX_PLAYERS`, `AUTO_UPDATE`) | ~320 MB |
-| `gui` | `docker build -t core-keeper-gui --build-arg VARIANT=gui .` (or `docker compose up -d --build`) | Headless + Go manager + Flutter web dashboard | ~380 MB |
+| `gui` | `docker build -t core-keeper-gui --build-arg VARIANT=gui .` (or `docker compose up -d --build`) | Headless + Go manager + Alpine.js web dashboard | ~330 MB |
 
 The game itself (~0.6 GB) is **not** in the image: SteamCMD downloads it into the `/server/game` volume on first start (set `AUTO_UPDATE=false` to skip updates once installed).
 
