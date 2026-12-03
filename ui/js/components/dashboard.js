@@ -21,6 +21,7 @@ export default () => ({
   get directPortText() { return t('directPortLabel', { port: this.s.port }); },
   get modeText() { return modeLabel(this.s.networkMode, this.s.port); },
   get playersText() { return this.s.maxPlayers ? t('uiPlayersMax', { count: this.s.maxPlayers }) : '-'; },
+  get portText() { return this.s.port ? String(this.s.port) : '-'; },
   get pidText() { return this.s.pid ? String(this.s.pid) : '-'; },
   get restartRequired() { return !!this.s.restartRequired; },
   get startText() { return this.state === 'starting' ? t('startingServer') : t('startServer'); },

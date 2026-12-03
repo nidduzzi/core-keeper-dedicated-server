@@ -20,6 +20,9 @@ export default () => ({
   get hasInstance() { return !!this.$store.app.currentId; },
   get stateText() { return this.connected ? t('uiLive') : (this.hasInstance ? t('uiConnecting') : t('uiNoInstance')); },
   get stateClass() { return this.connected ? 'badge badge-running' : 'badge badge-stopped'; },
+  query: '',
+  lineCount: 0,
+  get countText() { return t('linesCount', { count: this.lineCount }); },
   get pauseText() { return this.paused ? t('uiResumeScroll') : t('pauseScroll'); },
 
   init() {
@@ -69,15 +72,28 @@ export default () => ({
       div.textContent = line;                // textContent: log lines can never inject HTML
       const cls = lineClass(line);
       if (cls) div.className = cls;
+      if (this.query && !line.toLowerCase().includes(this.query.toLowerCase())) div.hidden = true;
       frag.appendChild(div);
     }
     this.buffer = [];
     box.appendChild(frag);
     while (box.childElementCount > MAX_LINES) box.firstElementChild.remove();
+    this.lineCount = box.childElementCount;
     if (stick) box.scrollTop = box.scrollHeight;
   },
 
-  clear() { this.buffer = []; if (this.$refs.log) this.$refs.log.replaceChildren(); },
+  clear() { this.buffer = []; this.lineCount = 0; if (this.$refs.log) this.$refs.log.replaceChildren(); },
+
+  // Filter: hide lines that do not contain the query (case-insensitive); new lines follow the same rule.
+  applyFilter() {
+    const q = this.query.toLowerCase();
+    for (const d of this.$refs.log.children) d.hidden = !!q && !d.textContent.toLowerCase().includes(q);
+  },
+
+  async copy() {
+    const text = [...this.$refs.log.children].map((d) => d.textContent).join('\n');
+    try { await navigator.clipboard.writeText(text); this.$store.ui.ok(t('logsCopied')); } catch (e) { this.$store.ui.fail(e); }
+  },
   togglePause() { this.paused = !this.paused; if (!this.paused) this.$refs.log.scrollTop = this.$refs.log.scrollHeight; },
 
   download() {

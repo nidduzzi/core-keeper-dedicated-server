@@ -65,6 +65,15 @@ await page.evaluate(() => { const el = document.querySelector('.console-section'
 await page.waitForTimeout(300);
 ok('log HTML is not executed', !(await page.evaluate(() => window.__xss)));
 
+// log filter + line counter
+await page.fill('.log-search', 'Manager');
+ok('log filter keeps matching lines', (await page.locator('.console > div:not([hidden])').count()) > 0);
+await page.fill('.log-search', 'zzz-no-such-line');
+ok('log filter hides the rest', (await page.locator('.console > div:not([hidden])').count()) === 0);
+await page.fill('.log-search', '');
+ok('clearing the filter restores lines', (await page.locator('.console > div:not([hidden])').count()) > 0);
+ok('line counter shown', /\d+ lines/.test(await page.locator('.console-section .small').innerText()));
+
 // mobile layout
 await page.setViewportSize({ width: 390, height: 780 });
 await page.click('a[href="#/dashboard"]'); await page.waitForTimeout(300);

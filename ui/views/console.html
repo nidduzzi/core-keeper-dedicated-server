@@ -2,9 +2,12 @@
   <div class="card-head">
     <h1 id="h-con" x-t="navLogs"></h1>
     <span :class="stateClass" x-text="stateText"></span>
+    <span class="muted small" x-text="countText"></span>
     <span class="spacer"></span>
+    <input type="search" class="log-search" x-model="query" @input="applyFilter" x-t:placeholder="searchLogsHint" x-t:aria-label="search">
     <button class="btn btn-small" @click="togglePause" x-text="pauseText"></button>
     <button class="btn btn-small" @click="clear" x-t="clearLogs"></button>
+    <button class="btn btn-small" @click="copy" x-t="copyLogs"></button>
     <button class="btn btn-small" @click="download" x-t="uiDownload"></button>
   </div>
   <div class="console mono" x-ref="log" role="log" aria-live="off" tabindex="0"></div>

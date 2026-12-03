@@ -140,3 +140,6 @@ form > .card + .card, form > h2 + p + .card { margin-top: 0; }
 .actions { flex-wrap: wrap; }
 
 .links { padding-left: 20px; } .links a { color: var(--accent); }
+
+.log-search { font: inherit; font-size: .85rem; padding: 3px 9px; border-radius: var(--radius); border: 1px solid var(--border); background: var(--surface); color: var(--text); min-width: 0; width: 200px; }
+.console > div[hidden] { display: none; }
