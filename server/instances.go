@@ -637,7 +637,7 @@ func (im *InstanceManager) CreateInstance(inst ServerInstance) (ServerInstance, 
 	defer im.mu.Unlock()
 
 	if inst.ID == "" {
-		inst.ID = fmt.Sprintf("inst_%d", time.Now().Unix())
+		inst.ID = fmt.Sprintf("inst_%d", time.Now().UnixNano())
 	}
 	if inst.Name == "" {
 		inst.Name = fmt.Sprintf("服务器实例 %d", len(im.instances)+1)
