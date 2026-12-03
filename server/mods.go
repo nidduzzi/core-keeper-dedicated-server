@@ -362,13 +362,22 @@ func (mm *ModManager) ToggleMod(modID string, enable bool) error {
 }
 
 func (mm *ModManager) DeleteMod(modID string) error {
+	// The id comes from a URL: it must be a single path element, never a path.
+	if modID == "" || modID == "." || modID == ".." || strings.ContainsAny(modID, `/\`) || strings.ContainsRune(modID, 0) {
+		return fmt.Errorf("invalid mod id")
+	}
 	modsDir := mm.GetModsDir()
+	// Moved to <data>/.trash (next to the mods directory) so a mistaken delete can be undone by hand.
+	trashRoot := filepath.Join(filepath.Dir(modsDir), ".trash")
 
-	activePath := filepath.Join(modsDir, modID)
-	disabledPath := filepath.Join(modsDir, modID+".disabled")
-
-	_ = os.RemoveAll(activePath)
-	_ = os.RemoveAll(disabledPath)
+	for _, p := range []string{filepath.Join(modsDir, modID), filepath.Join(modsDir, modID+".disabled")} {
+		if _, err := os.Lstat(p); err != nil {
+			continue
+		}
+		if err := moveToTrash(trashRoot, p); err != nil {
+			return fmt.Errorf("failed to move mod to trash: %w", err)
+		}
+	}
 	return nil
 }
 
