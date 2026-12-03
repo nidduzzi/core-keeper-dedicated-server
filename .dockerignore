@@ -12,3 +12,4 @@ server/corekeeper-manager
 ui/tests
 ui/node_modules
 ui/vendor
+ui/.manager

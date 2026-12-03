@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Go vet and tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - run: go vet ./...
+        working-directory: server
+      - run: go test ./...
+        working-directory: server
+
+  ui:
+    name: UI dependency checks and browser tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.0'
+      - name: Install exact-pinned dependencies without running scripts
+        run: npm ci --ignore-scripts
+        working-directory: ui
+      - name: Verify registry signatures and provenance
+        run: npm audit signatures
+        working-directory: ui
+      - name: Copy the vendored files and check the dependency tree
+        run: |
+          node scripts/vendor.mjs
+          node scripts/check-deps.mjs
+          node scripts/check-locales.mjs
+        working-directory: ui
+      - name: Build the manager
+        run: go build -o ../ui/.manager .
+        working-directory: server
+      - name: Browser tests
+        working-directory: ui
+        env:
+          CHROME: /usr/bin/google-chrome
+        run: |
+          for t in smoke shell i18n instances worlds mods config discord admins dashboard pwa; do
+            dir=$(mktemp -d); mkdir -p "$dir/data" "$dir/game"
+            ./.manager --data-dir "$dir/data" --server-dir "$dir/game" --ui-dir "$PWD" --web-dir /nonexistent --port 18090 --admin-password testpw > "$dir/log" 2>&1 &
+            pid=$!
+            for _ in $(seq 1 30); do curl -sf http://127.0.0.1:18090/healthz >/dev/null && break; sleep 0.3; done
+            echo "::group::$t"
+            DATA="$dir/data" node "tests/$t.mjs" || { kill $pid; cat "$dir/log"; echo "::endgroup::"; exit 1; }
+            echo "::endgroup::"
+            kill $pid; wait $pid 2>/dev/null || true
+          done

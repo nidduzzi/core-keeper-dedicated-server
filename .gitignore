@@ -26,3 +26,4 @@ Thumbs.db
 # UI dependencies are installed and copied at build time
 ui/node_modules/
 ui/vendor/
+ui/.manager
