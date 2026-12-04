@@ -27,7 +27,7 @@ h1 { font-size: 1.4rem; margin: 0 0 var(--gap); } h2 { font-size: 1.1rem; margin
 
 .layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); min-height: 100%; }
 .layout > * { min-width: 0; }
-.sidebar { position: relative; background: var(--surface); border-right: 1px solid var(--border); padding: var(--gap); display: flex; flex-direction: column; gap: 4px; }
+.sidebar { position: sticky; top: 0; height: 100vh; height: 100dvh; align-self: start; overflow-y: auto; background: var(--surface); border-right: 1px solid var(--border); padding: var(--gap); display: flex; flex-direction: column; gap: 4px; }
 .brand { font-weight: 700; margin-bottom: 12px; }
 .sidebar a { color: var(--text); text-decoration: none; padding: 8px 10px; border-radius: var(--radius); }
 .sidebar a:hover, .sidebar a:focus-visible { background: var(--bg); outline: none; }
@@ -75,7 +75,7 @@ tr:last-child td { border-bottom: 0; } .row-current { background: color-mix(in s
 @media (max-width: 720px) {
   .layout { grid-template-columns: minmax(0, 1fr); }
   .sidebar a { white-space: nowrap; }
-  .sidebar { flex-direction: row; align-items: center; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; }
+  .sidebar { position: relative; height: auto; align-self: stretch; flex-direction: row; align-items: center; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--border); padding: 8px 12px; }
   .brand { margin: 0 12px 0 0; }
   main { padding: 16px; } .console-section { height: calc(100vh - 110px); }
 }
