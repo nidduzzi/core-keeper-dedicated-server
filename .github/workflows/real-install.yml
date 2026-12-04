@@ -93,9 +93,21 @@ jobs:
           for i in $(seq 1 20); do
             s=$(curl -sf http://127.0.0.1:18090/api/system)
             echo "$(date +%T) $s"
-            echo "$s" | grep -q '"gameInstalled":true' && exit 0
+            echo "$s" | grep -q '"gameInstalled":true' && break
             sleep 30
           done
+          echo "$s" | grep -q '"gameInstalled":true' || { cat manager.log; exit 1; }
+          H='Origin: http://127.0.0.1:18090'
+          id=$(curl -sf -H "$H" -H 'Content-Type: application/json' -X POST http://127.0.0.1:18090/api/instances \
+            -d '{"name":"CI","worldName":"CI World","networkMode":"sdr","worldIndex":0,"maxPlayers":4}' | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+          curl -sf -H "$H" -X POST "http://127.0.0.1:18090/api/server/start?instance=$id"
+          for _ in $(seq 1 60); do
+            st=$(curl -sf "http://127.0.0.1:18090/api/status?instance=$id")
+            echo "$(date +%T) $st" | cut -c1-300
+            echo "$st" | grep -q '"gameId":"[A-Za-z0-9]' && exit 0
+            sleep 5
+          done
+          echo "--- game log"; curl -sf "http://127.0.0.1:18090/api/logs?instance=$id" | tail -c 4000
           cat manager.log; exit 1
       - name: Diagnose SteamCMD directly
         if: failure()
