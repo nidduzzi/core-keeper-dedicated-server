@@ -205,3 +205,20 @@ func TestImportSaveFilePicksFreeSlotAndActivates(t *testing.T) {
 		t.Error("a non-world file must be rejected")
 	}
 }
+
+func TestUploadImportOnFreshInstanceUsesSlotZero(t *testing.T) {
+	im := NewInstanceManager(t.TempDir(), t.TempDir(), 0)
+	inst, err := im.CreateInstance(ServerInstance{Name: "t", NetworkMode: "sdr"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	rt, _ := im.GetInstanceRuntime(inst.ID)
+	idx, err := rt.WorldMgr.ImportWorld("Uploaded", 0, 0, gz(t, "uploaded"))
+	if err != nil || idx != 0 {
+		t.Fatalf("first upload on a fresh instance should use slot 0, got %d (%v)", idx, err)
+	}
+	next, err := rt.WorldMgr.ImportWorld("Second", 0, 0, gz(t, "second"))
+	if err != nil || next != 1 {
+		t.Fatalf("second upload should use slot 1, got %d (%v)", next, err)
+	}
+}

@@ -1134,6 +1134,12 @@ func main() {
 
 		runtime.ProcMgr.BroadcastLog(fmt.Sprintf("[Manager] Imported world '%s' (index %d, size %d bytes)", name, newIndex, len(data)))
 		cfg := runtime.ConfigMgr.Get()
+		if newIndex == cfg.WorldIndex {
+			// It took over the instance's current (empty) slot: carry its name over so a restart does not undo it.
+			if meta, err := runtime.WorldMgr.GetWorldMeta(newIndex); err == nil {
+				_ = instanceMgr.SetInstanceWorld(runtime.Instance.ID, newIndex, meta.Name, meta.Mode, meta.Seed)
+			}
+		}
 		writeJSON(w, runtime.WorldMgr.GetWorlds(cfg.WorldIndex))
 	})
 

@@ -409,10 +409,11 @@ func (wm *WorldManager) ImportWorld(name string, mode int, seed int64, fileData 
 		saveBytes = fileData
 	}
 
-	// Auto-assign lowest free index >= 0 (no slot limit)
+	// Auto-assign the lowest free slot. A registry entry without a save file (the placeholder every fresh
+	// instance has) is free, so the first import on a new instance lands in slot 0, not slot 1.
 	index := 0
 	for i := 0; ; i++ {
-		if _, exists := metas[i]; !exists {
+		if wm.slotFreeLocked(i) {
 			index = i
 			break
 		}
