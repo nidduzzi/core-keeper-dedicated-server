@@ -84,6 +84,17 @@ func (s *installState) note(line string) {
 	}
 }
 
+func (s *installState) sawMissingConfig() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, l := range s.tail {
+		if strings.Contains(l, "Missing configuration") {
+			return true
+		}
+	}
+	return false
+}
+
 func (s *installState) end(err error, detail string) {
 	s.mu.Lock()
 	defer s.mu.Unlock()

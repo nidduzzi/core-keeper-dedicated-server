@@ -330,6 +330,13 @@ func (pm *ProcessManager) runSteamCmdUpdate(ctx context.Context, cfg ServerConfi
 		gameInstall.begin()
 	}
 	err := pm.runSteamCmdUpdateInner(ctx, cfg, steamUser, steamPass)
+	// A SteamCMD that was just downloaded updates itself on first start and can stop with "Missing
+	// configuration"; running it again succeeds, so retry once before reporting a failure.
+	if err != nil && gameInstall.sawMissingConfig() {
+		pm.BroadcastLog("[SteamCMD] First run of a fresh SteamCMD failed, trying again...")
+		gameInstall.begin()
+		err = pm.runSteamCmdUpdateInner(ctx, cfg, steamUser, steamPass)
+	}
 	detail := ""
 	if err != nil {
 		if logs := pm.GetLogs(); len(logs) > 0 {
