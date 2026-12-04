@@ -129,6 +129,51 @@ Open **`http://localhost:8080`** in your browser (log in as `admin`; the generat
 
 ---
 
+## 🪟🍎🐧 Running it on Windows, macOS or Linux
+
+Pick the way that suits your system. Both run the same dashboard.
+
+| | Docker (Desktop) | Native app |
+| :--- | :--- | :--- |
+| Windows | Docker Desktop with the WSL 2 backend | `CoreKeeper-Manager-windows-amd64.zip` |
+| Linux | Docker or Podman | `CoreKeeper-Manager-linux-amd64.tar.gz` |
+| macOS | Docker Desktop (see the caveats) | not possible: Core Keeper's dedicated server has no Mac build |
+
+> [!NOTE]
+> I could only test on Fedora with Podman. The Docker Desktop steps and the Windows app below are written from how those platforms work and **have not been run on Windows or macOS**; the code that is specific to Windows is compiled and unit-tested on Linux only. Please report what you find.
+
+### Docker Desktop (Windows and macOS)
+
+1. Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) (on Windows, with the WSL 2 backend, which is the default) and start it.
+2. Get the sources and start the dashboard image:
+   ```bash
+   git clone https://github.com/nidduzzi/core-keeper-dedicated-server.git
+   cd core-keeper-dedicated-server
+   git checkout alpine-ui
+   docker compose up -d --build
+   ```
+3. Open <http://localhost:8080/ui/>. The login is `admin`; the password is printed once in the container log (`docker compose logs`) and kept in the data volume.
+4. Create an instance. For *Direct Connect*, publish its port in `docker-compose.yml` (see the port notes above) and allow it in the Windows firewall when it asks; *Steam relay* instances need nothing.
+
+Things to know on Docker Desktop:
+
+- **Use named volumes on Windows and macOS.** Bind-mounting a folder from the Windows or Mac drive is slow and the container's user (uid 1000) often can't write to it. In `docker-compose.yml` replace the two bind mounts with `server-data:/server/data` and `server-game:/server/game`, and declare them under a top-level `volumes: {server-data: {}, server-game: {}}`. On Windows, a folder inside the WSL 2 filesystem (`\\wsl$\...`) also works.
+- **Apple Silicon Macs:** the game server is an x86-64 program, so Docker runs it through emulation. Add `platform: linux/amd64` to the service. It may be slow and I have not tried it; an Intel Mac or a Linux/Windows PC is a safer host.
+- **GPU rendering** (the optional build above) is for Linux hosts with a `/dev/dri` render node; on Docker Desktop the game uses the built-in software renderer, which is fine for a server.
+- The panel is published on `127.0.0.1` only. Players connect to the game ports on your computer's address, not to the panel.
+
+### Native app (Windows and Linux)
+
+A single program with the dashboard built in, no Docker needed. Download the archive for your system from the project's *Releases* (built by `.github/workflows/release-native.yml` for version tags), check it against the `.sha256` file, unpack it and start `corekeeper-manager` (Windows: `corekeeper-manager.exe`).
+
+- It opens the dashboard in your browser at <http://127.0.0.1:8080/ui/>. By default it only listens on this computer and has no login; to share the panel use `-bind 0.0.0.0` (a password is then generated and printed).
+- On first start it downloads Valve's SteamCMD and then the game server (about 0.5 GB). Everything is kept in `steamcmd/`, `game/` and `data/` next to the program; delete the folder to uninstall.
+- Windows warns about an unknown publisher (the program is not code-signed) and asks about the firewall. On Windows, instance sandboxes use junctions and hard links, so no administrator rights are needed.
+- Linux needs the 32-bit libraries SteamCMD uses (Debian/Ubuntu `lib32gcc-s1`, Fedora `glibc.i686 libstdc++.i686`) and a display for the game's OpenGL context: a desktop session, or install `xvfb` and the manager uses it.
+- Build it yourself: `cd ui && npm ci --ignore-scripts && npm run vendor`, then `sh scripts/embed-ui.sh && cd server && go build -o corekeeper-manager .` (set `GOOS=windows` for the `.exe`).
+- Why no macOS build: the dedicated server is only published for Windows and Linux. Run the Docker image on a Mac instead.
+- The same data folder works for both ways: point the container's `server-data` at the app's `data/` (or the other way round) to move a world between them.
+
 ## 🏢 Multi-Instance Setup & Networking
 
 The system supports running multiple server instances concurrently:
