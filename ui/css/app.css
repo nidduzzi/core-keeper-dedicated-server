@@ -157,3 +157,4 @@ dialog.wide { width: min(640px, calc(100vw - 32px)); }
 .finds li { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 6px; }
 .find { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; cursor: pointer; }
 .find code { word-break: break-all; }
+dialog.wide li, dialog.wide code { overflow-wrap: anywhere; }
