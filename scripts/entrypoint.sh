@@ -49,6 +49,9 @@ Xvfb :99 -screen 0 640x480x16 -nolisten tcp &
 XVFB_PID=$!
 export DISPLAY=:99
 
+# Optional GPU rendering (sets GAME_WRAPPER for the manager; empty = software rendering)
+. /usr/local/bin/gpu.sh
+
 cleanup() {
     echo "[Entrypoint] Stopping container services..."
     if [ -n "$MANAGER_PID" ]; then

@@ -9,6 +9,7 @@
 # a headless host only the software renderer provides. The game files (~0.6 GB) are NOT in the image;
 # they are downloaded by SteamCMD into the /server/game volume.
 ARG VARIANT=headless
+ARG GPU=false
 
 # ---------------------------------------------------------------- lightweight UI deps (gui variant only)
 # Exact pins + lockfile; no lifecycle scripts run. check-deps fails on any drift from the reviewed allowlist.
@@ -68,14 +69,32 @@ VOLUME ["/server/data", "/server/game"]
 EXPOSE 27015/udp 27016/udp
 ENTRYPOINT ["/usr/bin/tini", "--", "/usr/local/bin/entrypoint.sh"]
 
+# ---------------------------------------------------------------- optional GPU rendering
+# Opt in at build time:  --build-arg GPU=true   (adds ~16 MB). At runtime pass the render node, e.g.
+#   --device /dev/dri/renderD128   (rootless Podman: --userns=keep-id; Docker: add --group-add for the node's group)
+# The game then renders through VirtualGL's EGL backend on that GPU instead of Mesa's software renderer
+# (USE_GPU=off forces software). VirtualGL is pinned by version and sha256 (Dependabot cannot track it:
+# bump both lines by hand, after the release is at least a week old).
+FROM base AS runtime-false
+FROM base AS runtime-true
+USER root
+ADD --checksum=sha256:df3f7788ce41b182a47c0d298e5cd6d2d63579522cb41825970b7726e825485e \
+    https://github.com/VirtualGL/virtualgl/releases/download/3.1.5/virtualgl_3.1.5_amd64.deb /tmp/vgl.deb
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends /tmp/vgl.deb libegl-mesa0 libgbm1 && \
+    apt-get clean && rm -rf /var/lib/apt/lists/* /tmp/vgl.deb /usr/share/doc /usr/share/man
+USER steam
+FROM runtime-${GPU} AS runtime
+COPY --chmod=0755 scripts/gpu.sh /usr/local/bin/gpu.sh
+
 # ---------------------------------------------------------------- variant: headless
-FROM base AS headless
+FROM runtime AS headless
 ENV NETWORK_MODE=sdr WORLD_INDEX=0 WORLD_NAME="Core Keeper Server" MAX_PLAYERS=10 WORLD_MODE=0 \
     PORT=27015 BIND_IP=0.0.0.0 AUTO_UPDATE=true
 COPY --chmod=0755 scripts/headless-entrypoint.sh /usr/local/bin/entrypoint.sh
 
 # ---------------------------------------------------------------- variant: gui
-FROM base AS gui
+FROM runtime AS gui
 ENV UI_DIR=/server/ui WEB_PORT=8080 NETWORK_MODE=sdr AUTO_UPDATE=true AUTO_START=true
 # Listen on all interfaces inside the container; publish the port on 127.0.0.1 only (see docker-compose.yml).
 # A panel password (user: admin) is generated into $DATA_PATH/.admin_password unless ADMIN_PASSWORD is set.

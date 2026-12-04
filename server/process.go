@@ -608,7 +608,7 @@ func (pm *ProcessManager) runServer() {
 	if runtime.GOOS == "windows" {
 		cmd = exec.Command(execPath, args...)
 	} else if os.Getenv("DISPLAY") != "" {
-		cmd = exec.Command(execPath, args...)
+		cmd = gameCommand(os.Getenv("GAME_WRAPPER"), execPath, args)
 	} else {
 		// Use xvfb-run
 		xvfbArgs := append([]string{"-a", "-s", "-screen 0 640x480x16", execPath}, args...)
@@ -1042,4 +1042,15 @@ func (pm *ProcessManager) setupSteamLibs(serverDir string) {
 			_ = os.Symlink(srcLib, dstLib)
 		}
 	}
+}
+
+// gameCommand builds the game command line. wrapper is an optional command prefix (for example
+// "vglrun -d egl0" to render on a GPU through VirtualGL); it is split on whitespace.
+func gameCommand(wrapper, execPath string, args []string) *exec.Cmd {
+	fields := strings.Fields(wrapper)
+	if len(fields) == 0 {
+		return exec.Command(execPath, args...)
+	}
+	full := append(append(fields[1:], execPath), args...)
+	return exec.Command(fields[0], full...)
 }

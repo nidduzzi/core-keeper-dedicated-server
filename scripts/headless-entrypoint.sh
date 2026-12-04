@@ -42,4 +42,7 @@ export DISPLAY=:99
 export LD_LIBRARY_PATH="$GAME_PATH:$GAME_PATH/linux64:${LD_LIBRARY_PATH:-}"
 
 echo "[Server] Launching Core Keeper Dedicated Server (${NETWORK_MODE:-sdr} mode)..."
-exec "$GAME_PATH/CoreKeeperServer" "${ARGS[@]}"
+# shellcheck source=gpu.sh
+. /usr/local/bin/gpu.sh
+# shellcheck disable=SC2086  # GAME_WRAPPER is a command line, split on purpose
+exec $GAME_WRAPPER "$GAME_PATH/CoreKeeperServer" "${ARGS[@]}"
