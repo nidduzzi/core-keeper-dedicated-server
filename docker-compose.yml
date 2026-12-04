@@ -13,9 +13,11 @@ services:
       # Bound to localhost only. To reach the panel from your LAN use "8080:8080" - it then
       # requires login (user "admin", password in server-data/.admin_password or ADMIN_PASSWORD).
       - "127.0.0.1:8080:8080"
-      # 直链模式批量预留 UDP 端口段 (供多实例并发直链使用，如 27015, 27025；每个实例另占用 port+1 作查询端口。范围止于 27035：27036 被 Steam 客户端占用)
-      # Steam SDR 模式通过官方中继连接，免端口映射；若仅用 SDR 可注释此段
-      - "27015-27035:27015-27035/udp"
+      # UDP ports for Direct Connect instances: publish exactly the ports your instances use
+      # (each instance has a fixed port, set in the dashboard; it also uses port+1 for queries).
+      # To add an instance on 27025, add a line "27025:27025/udp" and recreate the container.
+      # Steam relay (SDR) instances need no published port. Avoid 27036 (Steam client).
+      - "27015:27015/udp"
     environment:
       # Web 控制台服务端口 (可选，默认 8080)
       - WEB_PORT=8080

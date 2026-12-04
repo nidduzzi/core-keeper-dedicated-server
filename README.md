@@ -95,12 +95,11 @@ services:
     ports:
       # Web Management Dashboard (localhost only; see Security below to expose it)
       - "127.0.0.1:8080:8080"
-      # Batch UDP Port Range for Multi-Instance Direct Connect
-      # (Reserve ports for instances using Direct Connect, e.g. 27015, 27025; each instance also uses port+1 for queries.
-      # The range stops at 27035 on purpose: 27036 is used by the Steam client (Remote Play),
-      # and publishing it fails when Steam runs on the same host.)
-      # In Steam SDR mode, official relay is used so no UDP port forwarding is needed.
-      - "27015-27035:27015-27035/udp"
+      # UDP ports for Direct Connect instances: publish exactly the ports your instances use
+      # (each instance has a fixed port, set in the dashboard; it also uses port+1 for queries).
+      # To add an instance on 27025, add a line "27025:27025/udp" and recreate the container.
+      # Steam relay (SDR) instances need no published port. Avoid 27036 (Steam client).
+      - "27015:27015/udp"
     environment:
       # Web Dashboard Port (Default: 8080)
       - WEB_PORT=8080
@@ -135,7 +134,7 @@ Open **`http://localhost:8080`** in your browser (log in as `admin`; the generat
 The system supports running multiple server instances concurrently:
 
 1. **Creating Instances**: Go to the **Instances** tab in the Web Dashboard and click **"New Instance"**.
-2. **Port Allocation**: When using Direct Connect mode, each instance must use a distinct port (recommended spacing of 10 ports, e.g., `27015`, `27025`, `27035`). Ensure the corresponding UDP port range is mapped in `docker-compose.yml`.
+2. **Port Allocation**: When using Direct Connect mode, each instance must use a distinct port (recommended spacing of 10 ports, e.g., `27015`, `27025`, `27035`). Publish each instance's UDP port in `docker-compose.yml` (one line per port).
 3. **SDR Multi-Instance**: Under SDR mode, each instance automatically generates its own independent **Game ID**. No port conflicts exist in SDR mode.
 4. **Shared Mod Pool**: Mods are stored centrally in `server-data/shared_mods` and can be enabled/disabled per instance with a single click.
 
