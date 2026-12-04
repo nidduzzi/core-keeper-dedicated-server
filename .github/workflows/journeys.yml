@@ -66,13 +66,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Build the GUI-less image
-        run: docker build --target headless -t ck-journey .
+      - name: Build the image with the dashboard
+        run: docker build --target gui -t ck-journey .
       - name: Start it with empty volumes
         run: |
           mkdir -p "$RUNNER_TEMP/data" "$RUNNER_TEMP/game"
           sudo chown -R 1000:1000 "$RUNNER_TEMP/data" "$RUNNER_TEMP/game"
-          docker run -d --name ck -e CK_NO_STEAMCMD_DOWNLOAD=1 -e ADMIN_PASSWORD=journey \
+          docker run -d --name ck -e AUTO_UPDATE=false -e AUTO_START=false -e ADMIN_PASSWORD=journey \
             -p 127.0.0.1:8080:8080 -v "$RUNNER_TEMP/data:/server/data" -v "$RUNNER_TEMP/game:/server/game" ck-journey
           for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8080/healthz >/dev/null && break; sleep 1; done
       - name: First run reports missing game files and no Steam folders

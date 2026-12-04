@@ -102,8 +102,10 @@ async function J1() {
   try {
     await withBrowser(async (browser) => {
       const page = await openPage(browser, 'J1-new-world', s.base);
+      await page.getByText('Get your server running').waitFor({ timeout: 15000 });
       ok('J1 first-run guide is the first thing seen', await page.getByText('Get your server running').isVisible());
-      ok('J1 game files are reported missing', await page.getByText('(about 0.5 GB)').isVisible());
+      await page.getByText('(about 0.5 GB)').waitFor({ timeout: 15000 });
+      ok('J1 game files are reported missing', true);
       await page.shot('first-run');
       await page.getByRole('button', { name: 'Download now' }).click();
       await page.getByText(/Downloading game files: \d+%/).first().waitFor({ timeout: 20000 });
