@@ -9,3 +9,7 @@ ui/tests
 ui/node_modules
 ui/vendor
 ui/.manager
+
+# Native-build copy of the dashboard; the image serves ui/ from files
+server/webui/*
+!server/webui/.gitkeep
