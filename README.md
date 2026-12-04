@@ -129,6 +129,33 @@ Open **`http://localhost:8080`** in your browser (log in as `admin`; the generat
 
 ---
 
+## 🧭 First run: from install to a running world
+
+Open the dashboard. With no instances yet, the Overview page shows a three-step guide:
+
+1. **Game files.** One button downloads the dedicated server through Valve's SteamCMD (about 0.5 GB) and shows its progress. Nothing to install by hand; the native app fetches SteamCMD itself.
+2. **A world.** Choose *Start a new world* (name, game mode, and how friends join: a Game ID over Steam relay needs no port forwarding, IP + port is the advanced option) or *Continue an existing world*.
+3. **Share it.** Once it runs, the Game ID (or IP:port) is shown with a copy button.
+
+Slot, port and instance name are picked for you; the Instances page still has them for anyone who wants control.
+
+### Find my saves
+
+*Continue an existing world* has a **Find my saves** button. It does nothing until you press it, and then only **reads**: it looks at the usual save folders for your system (Windows `AppData\LocalLow\Pugstorm\Core Keeper`, Linux `~/.config/unity3d/Pugstorm/Core Keeper`, Steam's Proton, Flatpak and Snap folders, the dedicated-server default, and the Steam library folders and last-used account read from Steam's own `libraryfolders.vdf` / `loginusers.vdf`). It lists what it found with the path, size, date and where it came from, plus the list of every place it looked. Nothing is imported until you pick a world; the file is **copied**, never moved, and a slot that is in use is never overwritten. You can also point it at a folder or upload a file.
+
+In a container the host's Steam folders are not visible. Mount the save folder read-only and the finder looks there too:
+
+```yaml
+    volumes:
+      - /path/to/Pugstorm/Core\ Keeper/Steam/<id>/worlds:/import:ro
+```
+
+The paths for Proton, Flatpak, Snap and Steam Cloud are educated guesses from how those layouts work, not something I verified on every setup. If your saves are elsewhere, use the folder box or upload.
+
+### How the first run is tested
+
+`journeys.yml` runs every step above against the built app on Linux and Windows (and checks the container image comes up empty) with stand-ins for SteamCMD and the game, and saves a screenshot of each step as a run artifact. `real-install.yml` repeats the download and start with the real SteamCMD and server weekly, because it depends on Valve's servers.
+
 ## 🪟🍎🐧 Running it on Windows, macOS or Linux
 
 Pick the way that suits your system. Both run the same dashboard.
@@ -286,6 +313,7 @@ Only the Web service settings can be optionally overridden:
 | :--- | :--- | :--- |
 | **`WEB_PORT`** | `8080` | Port for the Web management dashboard |
 | **`BIND_ADDR`** | `127.0.0.1` (`0.0.0.0` in the Docker image) | Address the dashboard listens on |
+| **`CK_IMPORT_DIR`** | `/import` | Extra folder the "Find my saves" finder reads (mount saves there, read-only) |
 | **`ADMIN_PASSWORD`** | *(generated)* | Password for user `admin`. Required-by-default on non-loopback binds; empty = generated and saved to `<data>/.admin_password` |
 
 ---

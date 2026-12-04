@@ -1,0 +1,86 @@
+name: User journeys
+
+# Walks through what a person does: unpack the app, first run, download the game files, start a new world,
+# find and import an existing one, continue from an old server folder. SteamCMD and the game are replaced by
+# tiny stand-ins (testtools/) so this is fast and deterministic; real-install.yml uses the real ones.
+# Every step saves a screenshot; download them from the run's artifacts.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: native app on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.0'
+      - name: Install exact-pinned UI dependencies without running scripts
+        run: npm ci --ignore-scripts
+        working-directory: ui
+      - name: Copy the vendored files
+        run: node scripts/vendor.mjs
+        working-directory: ui
+      - name: Build the app with the dashboard embedded
+        run: |
+          sh scripts/embed-ui.sh
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/stubs"
+          (cd server && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/bin/corekeeper-manager${EXE}" .)
+          (cd testtools && go build -o "$RUNNER_TEMP/stubs/steamcmd${EXE}" ./fakesteamcmd && go build -o "$RUNNER_TEMP/stubs/fakegame${EXE}" ./fakegame)
+        env:
+          EXE: ${{ runner.os == 'Windows' && '.exe' || '' }}
+      - name: Journeys
+        working-directory: ui
+        env:
+          MANAGER: ${{ runner.temp }}/bin/corekeeper-manager${{ runner.os == 'Windows' && '.exe' || '' }}
+          STUBS: ${{ runner.temp }}/stubs
+          ARTIFACTS: ${{ runner.temp }}/journey
+          CHROME: ${{ runner.os == 'Windows' && 'C:\Program Files\Google\Chrome\Application\chrome.exe' || '/usr/bin/google-chrome' }}
+        run: node tests/journey.mjs
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        if: always()
+        with:
+          name: journey-screenshots-${{ matrix.os }}
+          path: ${{ runner.temp }}/journey
+          if-no-files-found: ignore
+
+  container:
+    name: container image starts and serves the first-run page
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Build the GUI-less image
+        run: docker build --target headless -t ck-journey .
+      - name: Start it with empty volumes
+        run: |
+          mkdir -p "$RUNNER_TEMP/data" "$RUNNER_TEMP/game"
+          sudo chown -R 1000:1000 "$RUNNER_TEMP/data" "$RUNNER_TEMP/game"
+          docker run -d --name ck -e CK_NO_STEAMCMD_DOWNLOAD=1 -e ADMIN_PASSWORD=journey \
+            -p 127.0.0.1:8080:8080 -v "$RUNNER_TEMP/data:/server/data" -v "$RUNNER_TEMP/game:/server/game" ck-journey
+          for _ in $(seq 1 60); do curl -sf http://127.0.0.1:8080/healthz >/dev/null && break; sleep 1; done
+      - name: First run reports missing game files and no Steam folders
+        run: |
+          curl -sf -u admin:journey http://127.0.0.1:8080/api/system | tee system.json
+          grep -q '"gameInstalled":false' system.json
+          grep -q '"mode":"container"' system.json
+          curl -sf -u admin:journey http://127.0.0.1:8080/ui/ | grep -q 'x-data="getStarted"'
+      - name: Logs on failure
+        if: failure()
+        run: docker logs ck

@@ -59,6 +59,16 @@ jobs:
           cd dist
           if [ "${{ matrix.archive }}" = zip ]; then zip -qr "$name.zip" "$name"; else tar czf "$name.tar.gz" "$name"; fi
           sha256sum "$name.${{ matrix.archive }}" | tee "$name.${{ matrix.archive }}.sha256"
+      - name: Journey against the Linux build (stand-in SteamCMD and game)
+        if: matrix.goos == 'linux'
+        env:
+          MANAGER: ${{ github.workspace }}/dist/CoreKeeper-Manager-linux-amd64/corekeeper-manager
+          STUBS: ${{ runner.temp }}/stubs
+          CHROME: /usr/bin/google-chrome
+        run: |
+          mkdir -p "$STUBS"
+          (cd testtools && go build -o "$STUBS/steamcmd" ./fakesteamcmd && go build -o "$STUBS/fakegame" ./fakegame)
+          (cd ui && node tests/journey.mjs)
       - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
         with:
           name: CoreKeeper-Manager-${{ matrix.goos }}-${{ matrix.goarch }}

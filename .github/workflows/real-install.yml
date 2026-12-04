@@ -1,0 +1,97 @@
+name: Real install
+
+# The same first run as journeys.yml, but with the real SteamCMD downloading the real dedicated server
+# (about 0.5 GB) and the real game starting. Weekly and by hand: it depends on Valve's servers.
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    name: 'Linux: download and start'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.0'
+      - name: Packages the game needs
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends xvfb libgl1-mesa-dri lib32gcc-s1 libxss1 libatomic1
+      - run: npm ci --ignore-scripts && node scripts/vendor.mjs
+        working-directory: ui
+      - name: Build the app
+        run: |
+          sh scripts/embed-ui.sh
+          mkdir -p "$RUNNER_TEMP/app"
+          (cd server && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/app/corekeeper-manager" .)
+      - name: Start the app and download the game through its API
+        run: |
+          cd "$RUNNER_TEMP/app"
+          export HOME="$RUNNER_TEMP/home"; mkdir -p "$HOME"
+          CK_NO_BROWSER=1 xvfb-run -a ./corekeeper-manager --port 18090 > manager.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://127.0.0.1:18090/healthz >/dev/null && break; sleep 1; done
+          curl -sf -X POST -H 'Origin: http://127.0.0.1:18090' http://127.0.0.1:18090/api/game/install
+          for i in $(seq 1 180); do
+            s=$(curl -sf http://127.0.0.1:18090/api/system)
+            echo "$s" | grep -q '"gameInstalled":true' && break
+            echo "$s" | grep -q '"error":"[^"]' && { echo "$s"; cat manager.log; exit 1; }
+            sleep 10
+          done
+          echo "$s" | grep -q '"gameInstalled":true'
+      - name: Create a world and wait for a Game ID
+        run: |
+          cd "$RUNNER_TEMP/app"
+          H='Origin: http://127.0.0.1:18090'
+          id=$(curl -sf -H "$H" -H 'Content-Type: application/json' -X POST http://127.0.0.1:18090/api/instances \
+            -d '{"name":"CI","worldName":"CI World","networkMode":"sdr","worldIndex":0,"maxPlayers":4}' | sed -n 's/.*"id":"\([^"]*\)".*/\1/p')
+          curl -sf -H "$H" -X POST "http://127.0.0.1:18090/api/server/start?instance=$id"
+          for _ in $(seq 1 60); do
+            curl -sf "http://127.0.0.1:18090/api/status?instance=$id" | grep -q '"gameId":"[A-Za-z0-9]' && exit 0
+            sleep 5
+          done
+          cat manager.log; exit 1
+
+  windows:
+    name: 'Windows: download and start (experimental)'
+    runs-on: windows-latest
+    continue-on-error: true
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.0'
+      - run: npm ci --ignore-scripts && node scripts/vendor.mjs
+        working-directory: ui
+      - name: Build the app
+        run: |
+          sh scripts/embed-ui.sh
+          mkdir -p "$RUNNER_TEMP/app"
+          (cd server && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/app/corekeeper-manager.exe" .)
+      - name: Download the game and start the manager (the game itself may not start on a runner without a GPU)
+        run: |
+          cd "$RUNNER_TEMP/app"
+          CK_NO_BROWSER=1 ./corekeeper-manager.exe --port 18090 > manager.log 2>&1 &
+          for _ in $(seq 1 30); do curl -sf http://127.0.0.1:18090/healthz >/dev/null && break; sleep 1; done
+          curl -sf -X POST -H 'Origin: http://127.0.0.1:18090' http://127.0.0.1:18090/api/game/install
+          for i in $(seq 1 180); do
+            curl -sf http://127.0.0.1:18090/api/system | grep -q '"gameInstalled":true' && exit 0
+            sleep 10
+          done
+          cat manager.log; exit 1
