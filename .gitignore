@@ -23,3 +23,7 @@ Thumbs.db
 ui/node_modules/
 ui/vendor/
 ui/.manager
+
+# Dashboard copied in for the single-binary build (scripts/embed-ui.sh)
+server/webui/*
+!server/webui/.gitkeep

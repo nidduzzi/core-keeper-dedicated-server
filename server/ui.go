@@ -1,6 +1,7 @@
 package main
 
 import (
+	"io/fs"
 	"mime"
 	"net/http"
 )
@@ -10,11 +11,11 @@ func init() {
 	_ = mime.AddExtensionType(".webmanifest", "application/manifest+json")
 }
 
-// uiHandler serves the lightweight UI from dir with a strict Content-Security-Policy. The UI needs no
+// uiHandler serves the lightweight UI from fsys with a strict Content-Security-Policy. The UI needs no
 // eval and no inline script or style (Alpine's CSP build, ES modules, one stylesheet), so everything is
 // restricted to this origin. connect-src also lists this host over ws/wss for the log WebSocket.
-func uiHandler(dir string) http.Handler {
-	files := http.StripPrefix("/ui/", http.FileServer(http.Dir(dir)))
+func uiHandler(fsys fs.FS) http.Handler {
+	files := http.StripPrefix("/ui/", http.FileServerFS(fsys))
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy",

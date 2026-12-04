@@ -13,7 +13,7 @@ func TestUIHandlerHeadersAndManifestType(t *testing.T) {
 	dir := t.TempDir()
 	_ = os.WriteFile(filepath.Join(dir, "index.html"), []byte("<!doctype html>"), 0644)
 	_ = os.WriteFile(filepath.Join(dir, "manifest.webmanifest"), []byte("{}"), 0644)
-	h := uiHandler(dir)
+	h := uiHandler(os.DirFS(dir))
 
 	for _, path := range []string{"/ui/", "/ui/manifest.webmanifest"} {
 		rec := httptest.NewRecorder()

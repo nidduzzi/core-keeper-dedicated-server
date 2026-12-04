@@ -12,7 +12,7 @@ import (
 	"net/url"
 	"os"
 	"os/signal"
-	"runtime"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"syscall"
@@ -29,22 +29,29 @@ var upgrader = websocket.Upgrader{
 }
 
 func main() {
-	defaultServerDir := "/server/game"
-	defaultDataDir := "/server/data"
-	defaultUIDir := "/server/ui"
-	if runtime.GOOS == "windows" {
-		defaultServerDir = "./game"
-		defaultDataDir = "./data"
-		defaultUIDir = "./ui"
-	}
+	// In the container image the paths come from environment variables set in the Dockerfile. Run
+	// natively, everything lives next to the executable so the app is one self-contained folder.
+	base := nativeBaseDir()
+	defaultServerDir := filepath.Join(base, "game")
+	defaultDataDir := filepath.Join(base, "data")
+	defaultUIDir := filepath.Join(base, "ui")
 
 	serverDir := flag.String("server-dir", getEnv("GAME_PATH", defaultServerDir), "Path to Core Keeper game files")
 	dataDir := flag.String("data-dir", getEnv("DATA_PATH", defaultDataDir), "Path to server save and data files")
-	uiDir := flag.String("ui-dir", getEnv("UI_DIR", defaultUIDir), "Path to the lightweight Alpine.js UI (served at /ui/; / redirects there)")
+	uiDir := flag.String("ui-dir", getEnv("UI_DIR", defaultUIDir), "Serve the dashboard from this folder instead of the copy embedded in the binary")
 	webPort := flag.Int("port", getEnvInt("WEB_PORT", 8080), "Web manager listening port")
 	bindAddr := flag.String("bind", getEnv("BIND_ADDR", "127.0.0.1"), "Address the web manager listens on (127.0.0.1 = local only)")
 	adminPass := flag.String("admin-password", getEnv("ADMIN_PASSWORD", ""), "Panel password (user: admin). Auto-generated when binding to a non-loopback address")
+	openUI := flag.Bool("open", !inContainer() && os.Getenv("CK_NO_BROWSER") == "", "Open the dashboard in the default browser once it is listening")
 	flag.Parse()
+	uiExplicit := os.Getenv("UI_DIR") != ""
+	flag.Visit(func(f *flag.Flag) {
+		if f.Name == "ui-dir" {
+			uiExplicit = true
+		}
+	})
+	embedded, hasEmbedded := embeddedUI()
+	uiFS, uiSource := pickUI(*uiDir, uiExplicit, embedded, hasEmbedded)
 
 	_ = os.MkdirAll(*serverDir, 0755)
 	_ = os.MkdirAll(*dataDir, 0755)
@@ -1420,7 +1427,7 @@ func main() {
 	mux.HandleFunc("/ui", func(w http.ResponseWriter, r *http.Request) {
 		http.Redirect(w, r, "/ui/", http.StatusMovedPermanently)
 	})
-	mux.Handle("/ui/", uiHandler(*uiDir))
+	mux.Handle("/ui/", uiHandler(uiFS))
 
 	// The panel lives at /ui/; the bare root just points there. Everything else is a 404.
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
@@ -1457,7 +1464,13 @@ func main() {
 	signal.Notify(stopChan, os.Interrupt, syscall.SIGTERM)
 
 	go func() {
-		log.Printf("[Manager] Core Keeper Web Management Server listening on %s (UI: %s)", addr, *uiDir)
+		log.Printf("[Manager] Core Keeper Web Management Server listening on %s (UI: %s)", addr, uiSource)
+		if *openUI && isLoopback(strings.Trim(*bindAddr, "[]")) {
+			go func() {
+				time.Sleep(500 * time.Millisecond)
+				openBrowser("http://" + net.JoinHostPort("127.0.0.1", strconv.Itoa(*webPort)) + "/ui/")
+			}()
+		}
 		if err := server.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("[Manager] Listen error: %v", err)
 		}
