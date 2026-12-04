@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"runtime"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -23,6 +24,7 @@ type installState struct {
 	doneBytes int64
 	total     int64
 	err       string
+	tail      []string // last SteamCMD lines, quoted in the error so a failed download says why
 	updatedAt time.Time
 }
 
@@ -58,7 +60,7 @@ func parseSteamProgress(line string) (phase string, percent float64, done, total
 func (s *installState) begin() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.running, s.phase, s.percent, s.doneBytes, s.total, s.err = true, "starting", 0, 0, 0, ""
+	s.running, s.phase, s.percent, s.doneBytes, s.total, s.err, s.tail = true, "starting", 0, 0, 0, "", nil
 	s.updatedAt = time.Now()
 }
 
@@ -67,6 +69,19 @@ func (s *installState) progress(phase string, percent float64, done, total int64
 	defer s.mu.Unlock()
 	s.running, s.phase, s.percent, s.doneBytes, s.total = true, phase, percent, done, total
 	s.updatedAt = time.Now()
+}
+
+// note remembers a line of SteamCMD output (the last few are kept) while a download runs.
+func (s *installState) note(line string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if !s.running {
+		return
+	}
+	s.tail = append(s.tail, line)
+	if len(s.tail) > 6 {
+		s.tail = s.tail[len(s.tail)-6:]
+	}
 }
 
 func (s *installState) end(err error, detail string) {
@@ -78,6 +93,9 @@ func (s *installState) end(err error, detail string) {
 		s.err = detail
 		if s.err == "" {
 			s.err = err.Error()
+		}
+		if len(s.tail) > 0 {
+			s.err += " | " + strings.Join(s.tail, " | ")
 		}
 		return
 	}

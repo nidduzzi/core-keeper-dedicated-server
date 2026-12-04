@@ -817,6 +817,8 @@ func (pm *ProcessManager) streamPipe(r io.Reader, prefix string) {
 
 		if phase, pct, done, total, ok := parseSteamProgress(text); ok {
 			gameInstall.progress(phase, pct, done, total)
+		} else if prefix == "[SteamCMD]" {
+			gameInstall.note(text)
 		}
 
 		// Check player connect / disconnect
