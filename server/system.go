@@ -84,15 +84,21 @@ func (s *installState) note(line string) {
 	}
 }
 
-func (s *installState) sawMissingConfig() bool {
+// sawBootstrapFailure reports whether the last SteamCMD run died during its own first-run update
+// (it never got as far as downloading the game).
+func (s *installState) sawBootstrapFailure() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
+	updating := false
 	for _, l := range s.tail {
 		if strings.Contains(l, "Missing configuration") {
 			return true
 		}
+		if strings.Contains(l, "Checking for available updates") || strings.Contains(l, "Verifying installation") {
+			updating = true
+		}
 	}
-	return false
+	return updating
 }
 
 func (s *installState) end(err error, detail string) {
