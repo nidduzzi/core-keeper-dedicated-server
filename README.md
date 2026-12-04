@@ -174,6 +174,14 @@ A single program with the dashboard built in, no Docker needed. Download the arc
 - Why no macOS build: the dedicated server is only published for Windows and Linux. Run the Docker image on a Mac instead.
 - The data folders use the same layout, so a world should be movable between the two (copy `data/` to `server-data/` or back); I have not tried it.
 
+### ARM (Raspberry Pi, Apple Silicon, Windows on ARM, cloud ARM servers)
+
+Core Keeper's dedicated server (and SteamCMD) are **x86-64 only**; there is no ARM build, so a program that is itself built for ARM still cannot run the game. What that means in practice:
+
+- **Windows on ARM:** the Windows app should work unchanged: Windows 11 on ARM runs x64 programs, including the game server and `steamcmd.exe`, through its built-in emulation. Untested.
+- **Apple Silicon Macs:** Docker Desktop runs the x86-64 image through emulation (see above). Untested and probably slow.
+- **ARM Linux (Raspberry Pi, Ampere, Graviton):** the images and the Linux app in this repository are **not supported** there; the image build stops at the 32-bit x86 libraries it needs. Running the game on ARM Linux means emulating x86-64 with [Box64](https://github.com/ptitSeb/box64), which needs a build tuned to the CPU (page size matters on the Raspberry Pi 5) and a different way to download the game files, because SteamCMD is a 32-bit x86 program. [`escaping/core-keeper-dedicated`](https://hub.docker.com/r/escaping/core-keeper-dedicated) ships Box64 variants for Raspberry Pi 3/4/5 and generic ARM64; use that image there. This fork's dashboard is not part of it.
+
 ## 🏢 Multi-Instance Setup & Networking
 
 The system supports running multiple server instances concurrently:
