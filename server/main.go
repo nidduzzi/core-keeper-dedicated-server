@@ -240,6 +240,60 @@ func main() {
 	mux.HandleFunc("/api/system", handleSystem(*serverDir))
 	mux.HandleFunc("/api/game/install", handleGameInstall(globalConfigMgr))
 
+	// Finding existing worlds (user-triggered, read-only) and importing a chosen one
+	mux.HandleFunc("/api/saves/scan", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			Path string `json:"path"`
+		}
+		_ = json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req)
+		if req.Path != "" {
+			if !filepath.IsAbs(req.Path) {
+				http.Error(w, "path must be absolute", http.StatusBadRequest)
+				return
+			}
+			if info, err := os.Stat(req.Path); err != nil || !info.IsDir() {
+				http.Error(w, "that folder does not exist", http.StatusBadRequest)
+				return
+			}
+		}
+		res := newSaveScanner().scan(req.Path)
+		rememberCandidates(res.Candidates)
+		writeJSON(w, res)
+	})
+	mux.HandleFunc("/api/saves/import", func(w http.ResponseWriter, r *http.Request) {
+		if r.Method != http.MethodPost {
+			http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		}
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&req); err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		path, ok := lookupCandidate(req.ID)
+		if !ok {
+			http.Error(w, "unknown or expired choice: search for saves again", http.StatusBadRequest)
+			return
+		}
+		rt := resolveRuntime(w, r)
+		if rt == nil {
+			return
+		}
+		slot, err := importSaveFile(instanceMgr, rt, path, strings.TrimSpace(req.Name))
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusBadRequest)
+			return
+		}
+		writeJSON(w, map[string]any{"success": true, "slot": slot})
+	})
+
 	// Server Control & Status (Instance-Aware)
 	mux.HandleFunc("/api/status", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {

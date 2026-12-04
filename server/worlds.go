@@ -555,3 +555,46 @@ func (wm *WorldManager) DeleteWorld(index int, activeWorldIndex int) error {
 
 	return nil
 }
+
+// slotFreeLocked reports whether no world save occupies the slot. A registry entry without a save file
+// (the placeholder every fresh instance has) does not count as occupied.
+func (wm *WorldManager) slotFreeLocked(index int) bool {
+	_, err := os.Stat(wm.getWorldFilePath(index))
+	return err != nil
+}
+
+// ImportFromFile copies a world save from a path on this machine into the next suitable slot: preferred
+// if it is free, otherwise the lowest free one. It never overwrites an existing world.
+func (wm *WorldManager) ImportFromFile(src string, preferred int, name string) (int, error) {
+	wm.mu.Lock()
+	defer wm.mu.Unlock()
+
+	metas := wm.loadMetaMapLocked()
+	index := preferred
+	if index < 0 || !wm.slotFreeLocked(index) {
+		for i := 0; ; i++ {
+			if wm.slotFreeLocked(i) {
+				index = i
+				break
+			}
+		}
+	}
+	if name == "" {
+		name = fmt.Sprintf("Imported world %d", index+1)
+	}
+	worldsDir := filepath.Join(wm.dataPath, "worlds")
+	if err := os.MkdirAll(worldsDir, 0755); err != nil {
+		return -1, fmt.Errorf("failed to create worlds directory: %w", err)
+	}
+	target := filepath.Join(worldsDir, fmt.Sprintf("%d.world.gzip", index))
+	if err := copyFile(src, target); err != nil {
+		_ = os.Remove(target)
+		return -1, fmt.Errorf("failed to copy the world: %w", err)
+	}
+	metas[index] = WorldMeta{Index: index, Name: name, CreatedAt: time.Now()}
+	if err := wm.saveMetaMapLocked(metas); err != nil {
+		_ = os.Remove(target)
+		return -1, err
+	}
+	return index, nil
+}
