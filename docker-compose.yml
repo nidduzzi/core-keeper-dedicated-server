@@ -6,6 +6,7 @@ services:
       dockerfile: Dockerfile
       args:
         VARIANT: gui
+        # GPU: "true"   # adds VirtualGL (+15 MB); see README "Optional GPU rendering"
     container_name: core-keeper-server
     restart: unless-stopped
     ports:
@@ -18,6 +19,9 @@ services:
       # To add an instance on 27025, add a line "27025:27025/udp" and recreate the container.
       # Steam relay (SDR) instances need no published port. Avoid 27036 (Steam client).
       - "27015:27015/udp"
+    # Optional GPU rendering: set `args: GPU: "true"` under build, then uncomment the device below.
+    # devices:
+    #   - /dev/dri/renderD128:/dev/dri/renderD128
     environment:
       # Web 控制台服务端口 (可选，默认 8080)
       - WEB_PORT=8080

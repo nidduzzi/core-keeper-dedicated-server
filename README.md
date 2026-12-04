@@ -212,7 +212,16 @@ The game itself (~0.6 GB) is **not** in the image: SteamCMD downloads it into th
 
 Why not smaller? Most of the image is Mesa's **llvmpipe** software renderer (LLVM alone is ~112 MB). The game requires OpenGL 4.5 even in `-batchmode`, and on a headless host only llvmpipe provides it — I tested an image without it and the server exits with *"Unable to find a supported OpenGL Core profile"*. Everything else is already stripped (no curl/wget/audio/GLU/locales, docs removed, single layer for apt, `tini` as PID 1).
 
-**Startup time.** The very first start takes about 2 minutes because Mesa's software renderer compiles the game's shaders. The compiled shaders are cached in `<data>/.cache/mesa` (~2 MB, `MESA_SHADER_CACHE_DIR`), so later starts take ~20 seconds — keep the data volume between runs. (Measured with the real game files: 129 s first start, 18 s second start.) A hardware GPU via VirtualGL's EGL backend also works (~22 s even on a cold cache, tested on an Intel iGPU) but isn't included: the cache gives nearly the same benefit with no extra image size or host-specific setup.
+**Startup time.** The very first start takes about 2 minutes because Mesa's software renderer compiles the game's shaders. The compiled shaders are cached in `<data>/.cache/mesa` (~2 MB, `MESA_SHADER_CACHE_DIR`), so later starts take ~20 seconds — keep the data volume between runs. (Measured with the real game files: 129 s first start, 18 s second start.) A GPU is optional, see below.
+
+**Optional GPU rendering.** The game needs an OpenGL 4.5 context even as a server; by default Mesa's software renderer provides it. If the host has a GPU you can build a variant that renders on it through [VirtualGL](https://virtualgl.org)'s EGL backend:
+
+```bash
+docker build -t core-keeper-gui --build-arg VARIANT=gui --build-arg GPU=true .   # +15 MB (332 -> 347 MB)
+docker run ... --device /dev/dri/renderD128 core-keeper-gui                       # pass the render node
+```
+
+It switches on automatically when a render node is present and picks the first real GPU (never a software renderer); `USE_GPU=off` forces software, `USE_GPU=on` warns if it can't be used, and `VGL_DEVICE=egl0` picks a device by hand. On a rootless-Podman Intel iGPU it cut a cold start from ~129 s to ~22 s (once the shader cache is warm both take ~20 s) and the log shows `Renderer: Mesa Intel(R) Graphics`. Idle CPU is low either way (about 5% of one core measured with software rendering), so this mostly helps first starts. Tested with an Intel iGPU only; NVIDIA needs the NVIDIA container toolkit and has not been tried. VirtualGL is pinned by version and sha256 in the `Dockerfile` (Dependabot can't track it).
 
 ## ⚙️ Container Environment Variables
 
