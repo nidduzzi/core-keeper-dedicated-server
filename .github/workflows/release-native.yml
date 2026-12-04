@@ -1,0 +1,85 @@
+name: Native app
+
+# Builds the single-file manager (dashboard embedded) for Windows and Linux. macOS is not built:
+# Core Keeper's dedicated server has no Mac build, so there is nothing for the manager to run there.
+# Runs on version tags (and creates a GitHub release) or by hand (artifacts only).
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: ${{ matrix.goos }}-${{ matrix.goarch }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { goos: windows, goarch: amd64, ext: .exe, archive: zip }
+          - { goos: linux, goarch: amd64, ext: '', archive: tar.gz }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.0'
+      - name: Install exact-pinned UI dependencies without running scripts
+        run: npm ci --ignore-scripts
+        working-directory: ui
+      - name: Verify signatures, copy the vendored files, check the dependency tree
+        run: |
+          npm audit signatures
+          node scripts/vendor.mjs
+          node scripts/check-deps.mjs
+          node scripts/check-locales.mjs
+        working-directory: ui
+      - name: Embed the dashboard
+        run: sh scripts/embed-ui.sh
+      - name: Test
+        run: go test ./...
+        working-directory: server
+      - name: Build
+        env:
+          CGO_ENABLED: '0'
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+          VERSION: ${{ github.ref_type == 'tag' && github.ref_name || format('dev-{0}', github.sha) }}
+        run: |
+          name=CoreKeeper-Manager-${{ matrix.goos }}-${{ matrix.goarch }}
+          mkdir -p "dist/$name"
+          (cd server && go build -trimpath -ldflags "-s -w -X main.Version=$VERSION" -o "../dist/$name/corekeeper-manager${{ matrix.ext }}" .)
+          cp packaging/README-NATIVE.txt "dist/$name/README.txt"
+          cd dist
+          if [ "${{ matrix.archive }}" = zip ]; then zip -qr "$name.zip" "$name"; else tar czf "$name.tar.gz" "$name"; fi
+          sha256sum "$name.${{ matrix.archive }}" | tee "$name.${{ matrix.archive }}.sha256"
+      - uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0
+        with:
+          name: CoreKeeper-Manager-${{ matrix.goos }}-${{ matrix.goarch }}
+          path: |
+            dist/*.zip
+            dist/*.tar.gz
+            dist/*.sha256
+
+  release:
+    name: Publish release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${{ github.ref_name }}" dist/* --repo "${{ github.repository }}" --title "${{ github.ref_name }}" --generate-notes
