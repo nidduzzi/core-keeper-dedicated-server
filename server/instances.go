@@ -426,14 +426,14 @@ func (im *InstanceManager) PrepareInstanceSandbox(instID string) (string, error)
 		}
 		src := filepath.Join(im.baseServerDir, name)
 		dst := filepath.Join(sandboxDir, name)
-		if name == "CoreKeeperServer" {
-			// Copy the small 15KB executable binary so Linux readlink(/proc/self/exe) resolves to this instance's sandbox!
+		if name == "CoreKeeperServer" || name == "CoreKeeperServer.exe" {
+			// Copy the small executable so Linux readlink(/proc/self/exe) (and Windows' module path) resolves to this instance's sandbox!
 			if err := copyFile(src, dst); err != nil {
 				return "", fmt.Errorf("failed to copy executable binary: %w", err)
 			}
 			_ = os.Chmod(dst, 0755)
 		} else {
-			_ = os.Symlink(src, dst)
+			_ = linkEntry(src, dst)
 		}
 	}
 
@@ -452,7 +452,7 @@ func (im *InstanceManager) PrepareInstanceSandbox(instID string) (string, error)
 			}
 			src := filepath.Join(gameDataDir, name)
 			dst := filepath.Join(sandboxDataDir, name)
-			_ = os.Symlink(src, dst)
+			_ = linkEntry(src, dst)
 		}
 	}
 
@@ -471,7 +471,7 @@ func (im *InstanceManager) PrepareInstanceSandbox(instID string) (string, error)
 			}
 			src := filepath.Join(gameStreamingDir, name)
 			dst := filepath.Join(sandboxStreamingDir, name)
-			_ = os.Symlink(src, dst)
+			_ = linkEntry(src, dst)
 		}
 	}
 
@@ -496,7 +496,7 @@ func (im *InstanceManager) PrepareInstanceSandbox(instID string) (string, error)
 				src := filepath.Join(im.sharedModsDir, modName)
 				if isModDir(src) {
 					dst := filepath.Join(sandboxModsDir, modName)
-					_ = os.Symlink(src, dst)
+					_ = linkEntry(src, dst)
 				}
 			}
 		}
