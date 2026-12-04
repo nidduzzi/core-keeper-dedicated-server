@@ -81,6 +81,9 @@ func resolveSteamCmd(logFn func(string)) (string, error) {
 	if inContainer() {
 		return "", fmt.Errorf("steamcmd was not found in the image")
 	}
+	if os.Getenv("CK_NO_STEAMCMD_DOWNLOAD") != "" {
+		return "", fmt.Errorf("steamcmd was not found and downloading it is disabled (CK_NO_STEAMCMD_DOWNLOAD)")
+	}
 	if steamCmdDownloadURL() == "" {
 		return "", fmt.Errorf("steamcmd is not available for %s: Core Keeper's dedicated server only exists for Windows and Linux (on macOS use the Docker image)", runtime.GOOS)
 	}

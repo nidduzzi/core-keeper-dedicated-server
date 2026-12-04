@@ -102,3 +102,18 @@ func TestDownloadLimitedRejectsHugeAndErrors(t *testing.T) {
 		t.Error("expected an HTTP error")
 	}
 }
+
+func TestResolveSteamCmdHonoursDownloadOptOut(t *testing.T) {
+	oldDir, oldURL := steamCmdDir, steamCmdDownloadURL
+	steamCmdDir = func() string { return filepath.Join(t.TempDir(), "steamcmd") }
+	steamCmdDownloadURL = func() string { t.Error("must not even look for a URL"); return "" }
+	defer func() { steamCmdDir, steamCmdDownloadURL = oldDir, oldURL }()
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("CK_NO_STEAMCMD_DOWNLOAD", "1")
+	if p, err := resolveSteamCmd(func(string) {}); err == nil || p != "" {
+		// A machine with steamcmd at a well-known path would find it first; only fail if it claims a download happened.
+		if !strings.Contains(p, "steamcmd") {
+			t.Fatalf("unexpected result %q %v", p, err)
+		}
+	}
+}
