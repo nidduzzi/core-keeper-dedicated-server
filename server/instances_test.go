@@ -2,6 +2,8 @@ package main
 
 import (
 	"encoding/json"
+	"os"
+	"path/filepath"
 	"testing"
 )
 
@@ -68,5 +70,58 @@ func TestUpdateInstancePortConflict(t *testing.T) {
 	rt, _ := im.GetInstanceRuntime("b")
 	if rt.Instance.Port != 27025 {
 		t.Errorf("port changed despite conflict: %d", rt.Instance.Port)
+	}
+}
+
+func TestFreshStartImportsLegacyData(t *testing.T) {
+	dir := t.TempDir()
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	must(os.MkdirAll(filepath.Join(dir, "worlds"), 0755))
+	must(os.MkdirAll(filepath.Join(dir, "worldinfos"), 0755))
+	must(os.WriteFile(filepath.Join(dir, "worlds", "0.world.gzip"), []byte("save"), 0644))
+	must(os.WriteFile(filepath.Join(dir, "worldinfos", "0.worldinfo"), []byte("info"), 0644))
+	must(os.WriteFile(filepath.Join(dir, "Admins.json"), []byte(`{"adminList":[]}`), 0644))
+	must(os.WriteFile(filepath.Join(dir, "ServerConfig.json"),
+		[]byte(`{"world":2,"worldName":"Old Home","password":"pw","maxNumberPlayers":4,"worldMode":1,"worldSeed":"77"}`), 0644))
+
+	im := NewInstanceManager(dir, t.TempDir(), 8080)
+	rts := im.GetAllRuntimes()
+	if len(rts) != 1 {
+		t.Fatalf("want 1 imported instance, got %d", len(rts))
+	}
+	inst := rts[0].Instance
+	if inst.WorldName != "Old Home" || inst.Name != "Old Home" || inst.Password != "pw" ||
+		inst.MaxPlayers != 4 || inst.WorldIndex != 2 || inst.WorldMode != 1 || inst.WorldSeed != 77 {
+		t.Fatalf("settings not imported: %+v", inst)
+	}
+	if im.activeID != inst.ID {
+		t.Fatalf("imported instance should be active")
+	}
+	dst := filepath.Join(dir, "instances", inst.ID)
+	for _, f := range []string{"worlds/0.world.gzip", "worldinfos/0.worldinfo", "Admins.json"} {
+		if _, err := os.Stat(filepath.Join(dst, f)); err != nil {
+			t.Errorf("%s not copied: %v", f, err)
+		}
+	}
+	if _, err := os.Stat(filepath.Join(dir, "worlds", "0.world.gzip")); err != nil {
+		t.Error("original save must stay in place")
+	}
+
+	// A second start must not import again.
+	im2 := NewInstanceManager(dir, t.TempDir(), 8080)
+	if n := len(im2.GetAllRuntimes()); n != 1 {
+		t.Fatalf("restart changed the instance count to %d", n)
+	}
+}
+
+func TestFreshStartWithoutLegacyDataIsEmpty(t *testing.T) {
+	im := NewInstanceManager(t.TempDir(), t.TempDir(), 8080)
+	if n := len(im.GetAllRuntimes()); n != 0 {
+		t.Fatalf("want no instances, got %d", n)
 	}
 }

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"strconv"
 	"encoding/json"
 	"fmt"
 	"log"
@@ -152,6 +153,11 @@ func (im *InstanceManager) ensureRegistryAndMigrate() {
 		log.Println("[InstanceManager] No instances.json found. Initializing fresh empty instances registry...")
 		reg.ActiveInstanceID = ""
 		reg.Instances = []ServerInstance{}
+		if im.hasLegacyData() {
+			inst := im.importLegacy()
+			reg.Instances = append(reg.Instances, inst)
+			reg.ActiveInstanceID = inst.ID
+		}
 		_ = im.saveRegistryLocked(reg)
 	}
 
@@ -251,118 +257,85 @@ func (im *InstanceManager) syncLegacyWorldsToDefault() {
 	}
 }
 
-func (im *InstanceManager) migrateLegacyFiles() ServerInstance {
-	defaultDir := filepath.Join(im.instancesDir, "default")
-	_ = os.MkdirAll(defaultDir, 0755)
+// legacyServerConfig is the ServerConfig.json written by the game itself (and
+// by the plain dedicated-server images), as opposed to the manager's own format.
+type legacyServerConfig struct {
+	World      int    `json:"world"`
+	WorldName  string `json:"worldName"`
+	WorldSeed  string `json:"worldSeed"`
+	Password   string `json:"password"`
+	WorldMode  int    `json:"worldMode"`
+	MaxPlayers int    `json:"maxNumberPlayers"`
+}
 
-	// 1. Move/copy legacy files from baseDataDir into defaultDir
-	legacyFiles := []string{
-		"ServerConfig.json", "ServerConfig.json.pugbackup",
-		"Admins.json", "Admins.json.pugbackup",
-		"PlayerBans.json", "PlayerBans.json.pugbackup",
-		"GameID.txt", "manager_config.json",
-		"worlds.json",
+// hasLegacyData reports whether the data dir holds saves or settings from a
+// plain dedicated-server setup that predate the manager's instance layout.
+func (im *InstanceManager) hasLegacyData() bool {
+	if fileExists(filepath.Join(im.baseDataDir, "ServerConfig.json")) {
+		return true
 	}
-
-	for _, f := range legacyFiles {
-		src := filepath.Join(im.baseDataDir, f)
-		dst := filepath.Join(defaultDir, f)
-		if fileExists(src) && !fileExists(dst) {
-			_ = copyFile(src, dst)
+	entries, err := os.ReadDir(filepath.Join(im.baseDataDir, "worlds"))
+	if err != nil {
+		return false
+	}
+	for _, e := range entries {
+		if !e.IsDir() && strings.Contains(e.Name(), ".world") {
+			return true
 		}
 	}
+	return false
+}
 
-	// Move worlds and backups
-	im.syncLegacyWorldsToDefault()
-
-	// 2. Migrate existing mods into shared_mods/
-	enabledMods := make([]string, 0)
-	modSources := []string{
-		filepath.Join(im.baseServerDir, "CoreKeeperServer_Data", "StreamingAssets", "Mods"),
-	}
-
-	for _, mDir := range modSources {
-		if entries, err := os.ReadDir(mDir); err == nil {
-			for _, entry := range entries {
-				if !entry.IsDir() {
-					continue
-				}
-				name := entry.Name()
-				if strings.HasPrefix(name, ".") {
-					continue
-				}
-				cleanID := strings.TrimSuffix(name, ".disabled")
-				cleanID = strings.TrimSpace(cleanID)
-				if cleanID == "" {
-					continue
-				}
-				srcPath := filepath.Join(mDir, name)
-				if !isModDir(srcPath) {
-					continue
-				}
-				dstPath := filepath.Join(im.sharedModsDir, cleanID)
-
-				if !fileExists(dstPath) {
-					_ = copyDir(srcPath, dstPath)
-				}
-
-				// If it wasn't disabled, mark as enabled for default instance
-				if !strings.HasSuffix(name, ".disabled") {
-					if !contains(enabledMods, cleanID) {
-						enabledMods = append(enabledMods, cleanID)
-					}
-				}
-			}
-		}
-	}
-
-	// Read existing manager_config if available
-	netMode := getEnv("NETWORK_MODE", "sdr")
-	port := getEnvInt("PORT", 27015)
-	maxPlayers := getEnvInt("MAX_PLAYERS", 10)
-	serverName := getEnv("WORLD_NAME", "Core Keeper Server")
-	worldIndex := getEnvInt("WORLD_INDEX", 0)
-	worldMode := getEnvInt("WORLD_MODE", 0)
-	worldSeed := int64(getEnvInt("WORLD_SEED", 0))
-	autoStart := getEnv("AUTO_START", "true") == "true"
-
-	if data, err := os.ReadFile(filepath.Join(defaultDir, "manager_config.json")); err == nil {
-		var cfg ServerConfig
-		if err := json.Unmarshal(data, &cfg); err == nil {
-			if cfg.NetworkMode != "" {
-				netMode = cfg.NetworkMode
-			}
-			if cfg.Port != 0 {
-				port = cfg.Port
-			}
-			if cfg.MaxPlayers != 0 {
-				maxPlayers = cfg.MaxPlayers
-			}
-			if cfg.WorldName != "" {
-				serverName = cfg.WorldName
-			}
-			worldIndex = cfg.WorldIndex
-			worldMode = cfg.WorldMode
-			worldSeed = cfg.WorldSeed
-			autoStart = cfg.AutoStart
-		}
-	}
-
-	return ServerInstance{
-		ID:          "default",
-		Name:        "默认服务器",
-		Port:        port,
-		NetworkMode: netMode,
-		Password:    "",
-		WorldIndex:  worldIndex,
-		WorldName:   serverName,
-		WorldSeed:   worldSeed,
-		WorldMode:   worldMode,
-		MaxPlayers:  maxPlayers,
-		AutoStart:   autoStart,
-		EnabledMods: enabledMods,
+// importLegacy copies the saves, world info, admins and settings of a plain
+// dedicated-server data dir into a new instance. Originals are left in place.
+func (im *InstanceManager) importLegacy() ServerInstance {
+	inst := ServerInstance{
+		ID:          fmt.Sprintf("inst_%d", time.Now().UnixNano()),
+		Port:        getEnvInt("PORT", 27015),
+		NetworkMode: getEnv("NETWORK_MODE", "sdr"),
+		WorldIndex:  getEnvInt("WORLD_INDEX", 0),
+		WorldName:   getEnv("WORLD_NAME", "Core Keeper Server"),
+		WorldMode:   getEnvInt("WORLD_MODE", 0),
+		MaxPlayers:  getEnvInt("MAX_PLAYERS", 10),
+		AutoStart:   getEnv("AUTO_START", "true") == "true",
+		EnabledMods: []string{},
 		CreatedAt:   time.Now(),
 	}
+	if data, err := os.ReadFile(filepath.Join(im.baseDataDir, "ServerConfig.json")); err == nil {
+		var lc legacyServerConfig
+		if json.Unmarshal(data, &lc) == nil {
+			inst.WorldIndex = lc.World
+			inst.WorldMode = lc.WorldMode
+			inst.Password = lc.Password
+			if lc.WorldName != "" {
+				inst.WorldName = lc.WorldName
+			}
+			if lc.MaxPlayers > 0 {
+				inst.MaxPlayers = lc.MaxPlayers
+			}
+			if seed, err := strconv.ParseInt(lc.WorldSeed, 10, 64); err == nil {
+				inst.WorldSeed = seed
+			}
+		}
+	}
+	inst.Name = inst.WorldName
+
+	dir := filepath.Join(im.instancesDir, inst.ID)
+	_ = os.MkdirAll(dir, 0755)
+	for _, name := range []string{"worlds", "worldinfos", "worldgenparams", "backups"} {
+		src := filepath.Join(im.baseDataDir, name)
+		if dirExists(src) {
+			_ = copyDir(src, filepath.Join(dir, name))
+		}
+	}
+	for _, name := range []string{"Admins.json", "PlayerBans.json"} {
+		src := filepath.Join(im.baseDataDir, name)
+		if fileExists(src) {
+			_ = copyFile(src, filepath.Join(dir, name))
+		}
+	}
+	log.Printf("[InstanceManager] Imported existing server data into instance %q (world %q, slot %d)", inst.ID, inst.WorldName, inst.WorldIndex)
+	return inst
 }
 
 func (im *InstanceManager) initInstanceRuntimeLocked(inst ServerInstance) *InstanceRuntime {
