@@ -3,125 +3,90 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Core Keeper Server Manager: host a dedicated server in minutes</title>
-<meta name="description" content="A web dashboard and one-click setup for a Core Keeper dedicated server. Windows, Linux and Docker. Find your existing world, start a new one, share a Game ID.">
+<title>Core Keeper Server Manager</title>
+<meta name="description" content="Host a Core Keeper server in minutes. Download, pick a world, share a code.">
 <meta property="og:title" content="Core Keeper Server Manager">
-<meta property="og:description" content="Host a Core Keeper dedicated server in minutes: guided first run, find your existing saves, share a Game ID.">
+<meta property="og:description" content="Host a Core Keeper server in minutes. Download, pick a world, share a code.">
 <meta property="og:image" content="img/overview.png">
 <link rel="icon" href="img/logo.png">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="brand" href="#"><img src="img/logo.png" alt="">Core Keeper Server Manager</a>
+  <a class="brand" href="./"><img src="img/logo.png" alt="">Core Keeper Server Manager</a>
   <div class="links">
-    <a href="#how">How it works</a><a href="#features">Features</a><a href="#install">Install</a><a href="#faq">FAQ</a>
-    <a class="keep" href="https://github.com/nidduzzi/core-keeper-dedicated-server">GitHub</a>
+    <a href="docs.html">Docs</a>
+    <a href="https://github.com/nidduzzi/core-keeper-dedicated-server">GitHub</a>
+    <a class="pill" id="nav-dl" href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases/latest">Download</a>
   </div>
 </div></nav>
 
-<header class="hero"><div class="wrap grid">
-  <div>
-    <h1>Host a <span>Core Keeper</span> server without the homework.</h1>
-    <p class="lead">Unpack it, open the dashboard, pick a world. It downloads the game server for you, finds the worlds you already play on, and gives your friends a Game ID.</p>
-    <div class="cta">
-      <a id="dl-main" class="btn primary" href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases/latest">Download the app<small id="dl-sub">Windows and Linux</small></a>
-      <a class="btn" href="#docker">Run with Docker<small>Linux, Windows, Mac</small></a>
-    </div>
-    <p class="note" id="dl-note">Free and open source (AGPL-3.0). Unofficial: not made by or affiliated with Pugstorm.</p>
+<header class="hero"><div class="wrap center">
+  <h1 class="rise">Your Core Keeper server.<br><span>Ready in minutes.</span></h1>
+  <p class="lead rise" style="--d:.1s">Download. Pick a world. Share a code.</p>
+  <div class="cta rise" style="--d:.2s">
+    <a id="dl-main" class="btn primary" href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases/latest">Download<small id="dl-sub">Windows · Linux</small></a>
+    <a class="btn" href="docs.html#docker">Docker<small>Linux · Windows · Mac</small></a>
   </div>
-  <div class="shot"><img src="img/first-run.png" alt="The first-run guide: download the game files, then start a new world or continue an existing one" width="1100" height="800"></div>
+  <p class="note rise" style="--d:.3s" id="dl-note">Free · open source · unofficial</p>
+  <div class="window rise" style="--d:.35s">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <video class="clip" src="img/first-run.webm" poster="img/first-run-poster.jpg" muted loop playsinline preload="metadata" aria-label="Downloading the game files and starting a new world from the dashboard"></video>
+  </div>
 </div></header>
 
-<section id="how"><div class="wrap">
-  <h2>From download to playing in three steps</h2>
-  <p class="sub">The first screen is a guide, not a settings page. Slot, port and instance name are picked for you.</p>
-  <div class="steps">
-    <div class="step"><h3>Get the game files</h3><p>One button downloads the dedicated server through Valve's SteamCMD (about 0.5 GB) and shows its progress. No Steam account needed.</p></div>
-    <div class="step"><h3>Pick a world</h3><p>Start a new one (name, game mode) or continue one you already have: press <em>Find my saves</em>, or upload the file.</p></div>
-    <div class="step"><h3>Share it</h3><p>When it runs, the Game ID is on screen with a copy button. Friends choose Join Game and paste it. No port forwarding.</p></div>
+<section class="band"><div class="wrap grid2">
+  <div class="reveal">
+    <h2>Already have a world?</h2>
+    <p class="big">Find it. Pick it. Play it.</p>
+    <ul class="chips"><li>Reads only</li><li>Always a copy</li><li>You choose</li></ul>
+  </div>
+  <div class="window reveal">
+    <div class="bar"><i></i><i></i><i></i></div>
+    <video class="clip" src="img/find-saves.webm" poster="img/find-saves-poster.jpg" muted loop playsinline preload="metadata" aria-label="Finding an existing world and starting it"></video>
   </div>
 </div></section>
 
-<section id="features"><div class="wrap">
-  <h2>Features</h2>
-  <p class="sub">Everything you need to run a server for friends, in your browser.</p>
+<section><div class="wrap center">
+  <h2 class="reveal">Friends join with one code</h2>
+  <div class="code reveal" aria-label="An example Game ID"><span class="typed">Xk7Qm2PdR9LwT4n</span><b>Copy</b></div>
+  <p class="big reveal">Steam relay. No port forwarding.</p>
+  <p class="note reveal">On a LAN? Switch to IP and port in one click.</p>
+</div></section>
 
-  <div class="feature">
-    <div>
-      <h3>Find my saves, on your terms</h3>
-      <p>Moving a world to a server is the annoying part, so there is a button for it. It does nothing until you press it, and then it only <strong>reads</strong>: the usual Core Keeper folders for your system, plus the library and last-used account from Steam's own config files.</p>
-      <p>You see every place it looked and what it found. Nothing is imported until you choose a world, and it is always a <strong>copy</strong>. A world slot that is in use is never overwritten.</p>
-    </div>
-    <div class="shot"><img src="img/running.png" alt="A world started from the dashboard, showing its Game ID" width="1100" height="800"></div>
-  </div>
-
-  <div class="cards">
-    <div class="card"><h3>Steam relay or direct IP</h3><p>Relay needs no port forwarding and gives a Game ID. Direct (IP and port) is better on a LAN or a VPN.</p></div>
-    <div class="card"><h3>Several servers at once</h3><p>Each instance has its own world, port, players, admins and mods. New ports never collide.</p></div>
-    <div class="card"><h3>Worlds, backups and mods</h3><p>Switch, rename, import and export worlds. Install mods from Steam Workshop or Mod.io. Deleted data goes to a trash folder.</p></div>
-    <div class="card"><h3>Live logs and Discord</h3><p>A live console in the browser, and Discord webhooks for joins, leaves and server events.</p></div>
-    <div class="card"><h3>Safer by default</h3><p>The panel listens on this computer only. On a network it asks for a login. The container runs as a normal user.</p></div>
-    <div class="card"><h3>Light and installable</h3><p>A small Alpine.js page in seven languages that you can install as an app. No heavy framework.</p></div>
-  </div>
-
-  <div class="feature rev" style="margin-top:48px">
-    <div>
-      <h3>Tested the way you will use it</h3>
-      <p>Every change walks through the real steps: unpack, first run, download, new world, find and import a save, continue from an old server folder, upload a file. That runs on Linux, Windows and the container image, with a screenshot of each step. A weekly job does it again with the real SteamCMD and the real server.</p>
-    </div>
-    <div class="shot"><img src="img/instances.png" alt="Managing several server instances" width="1100" height="800"></div>
+<section class="band"><div class="wrap center">
+  <h2 class="reveal">Everything else, built in</h2>
+  <div class="tiles">
+    <div class="tile reveal"><span>🌍</span>Worlds &amp; backups</div>
+    <div class="tile reveal" style="--d:.05s"><span>🧩</span>Workshop &amp; Mod.io mods</div>
+    <div class="tile reveal" style="--d:.1s"><span>🖥️</span>Several servers at once</div>
+    <div class="tile reveal" style="--d:.15s"><span>📜</span>Live logs</div>
+    <div class="tile reveal" style="--d:.2s"><span>🔔</span>Discord alerts</div>
+    <div class="tile reveal" style="--d:.25s"><span>🔒</span>Private by default</div>
   </div>
 </div></section>
 
-<section id="gallery"><div class="wrap">
-  <h2>A look around</h2>
-  <p class="sub">&nbsp;</p>
-  <div class="gallery">
-    <figure class="shot"><img src="img/overview.png" alt="Dashboard overview"><figcaption style="padding:0 12px 10px">Overview: controls, Game ID, game updates</figcaption></figure>
-    <figure class="shot"><img src="img/worlds.png" alt="World management"><figcaption style="padding:0 12px 10px">Worlds: create, rename, switch, import, export</figcaption></figure>
-    <figure class="shot"><img src="img/mods.png" alt="Mod manager"><figcaption style="padding:0 12px 10px">Mods: Steam Workshop and Mod.io</figcaption></figure>
+<section><div class="wrap center">
+  <h2 class="reveal">Get it</h2>
+  <div class="cta reveal">
+    <a id="dl-win" class="btn primary" href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases/latest">Windows<small>.zip</small></a>
+    <a id="dl-lin" class="btn primary" href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases/latest">Linux<small>.tar.gz</small></a>
+    <a class="btn" href="docs.html#docker">Docker<small>image</small></a>
   </div>
+  <p class="note reveal"><a href="docs.html">Install guide and FAQ</a> · no Mac build: the game server only exists for Windows and Linux</p>
 </div></section>
 
-<section id="install"><div class="wrap">
-  <h2>Install</h2>
-  <p class="sub">Latest release: <strong data-ver>see releases</strong>. Pick the one that fits your computer.</p>
-  <table>
-    <tr><th></th><th>App <span class="tag">Windows, Linux</span></th><th>Docker <span class="tag">Linux, Windows, Mac</span></th></tr>
-    <tr><td>Best for</td><td>Playing and hosting on the same PC, or a home server without containers</td><td>An always-on server, or when you already use Docker</td></tr>
-    <tr><td>Setup</td><td>Download, unpack, run <code>corekeeper-manager</code>. The dashboard opens in your browser.</td><td>One <code>docker run</code> or compose file</td></tr>
-    <tr><td>Finds your saves</td><td>Yes, on the same computer</td><td>Not by itself: mount the folder at <code>/import</code>, or upload the file</td></tr>
-    <tr><td>Uninstall</td><td>Delete the folder</td><td>Remove the container and volumes</td></tr>
-  </table>
-  <p style="margin-top:14px"><a class="btn primary" href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases/latest">All downloads<small>Windows .zip, Linux .tar.gz, with checksums</small></a></p>
-  <p class="note">Windows warns about an unknown publisher because the program is not code-signed. Compare it with the <code>.sha256</code> file if you want to be sure. Linux needs the 32-bit libraries SteamCMD uses, and a display for the game (a desktop, or install <code>xvfb</code>).</p>
-
-  <h3 id="docker" style="margin-top:36px">Docker</h3>
-  <pre><code>mkdir -p server-data server-game
-docker run -d --name core-keeper --restart unless-stopped \
-  -p 127.0.0.1:8080:8080 -p 27015:27015/udp \
-  -v ./server-data:/server/data -v ./server-game:/server/game \
-  ghcr.io/nidduzzi/core-keeper-dedicated-server:latest</code></pre>
-  <p>Open <code>http://localhost:8080</code>, log in as <code>admin</code> (the password is in <code>server-data/.admin_password</code>) and follow the guide. On Fedora or other SELinux hosts with Podman, add <code>:Z</code> to the two volume mounts.</p>
-  <p class="note">Tags: <code>latest</code> (dashboard), <code>latest-gpu</code> (GPU rendering on Linux hosts with <code>/dev/dri</code>), <code>latest-headless</code> (no dashboard). linux/amd64 only.</p>
-</div></section>
-
-<section id="faq"><div class="wrap">
-  <h2>Questions</h2>
-  <p class="sub">&nbsp;</p>
-  <details><summary>How do my friends join?</summary><p>With Steam relay (the default), they choose Join Game in Core Keeper and enter your Game ID. With Direct, they connect to your IP and the instance's port (UDP, 27015 by default). On the same network use your LAN address.</p></details>
-  <details><summary>Does "Find my saves" change my files or upload anything?</summary><p>No. It reads folders on your computer and shows a list. It never moves, changes or uploads anything, and only imports (copies) the world you pick. Paths for Proton, Flatpak, Snap and Steam Cloud are educated guesses, so if yours are somewhere else, point it at the folder or upload the file.</p></details>
-  <details><summary>Does it work on a Mac or an ARM computer?</summary><p>Not natively. Core Keeper's dedicated server only exists for x86-64 Windows and Linux. On a Mac, Docker Desktop can run the image through emulation (untested, and probably slow). On a Raspberry Pi or other ARM Linux, use an image that ships Box64 instead.</p></details>
-  <details><summary>Do I need to own the game or a Steam account to host?</summary><p>The server files download anonymously. Players need the game.</p></details>
-  <details><summary>Is this official?</summary><p>No. It is a community fork of <a href="https://github.com/libzonda/core-keeper-dedicated-server">libzonda's manager</a>, which does the heavy lifting. This fork adds the guided first run, save finder, native app, GPU option, hardening and the tests. It is not affiliated with Pugstorm.</p></details>
+<section class="credit"><div class="wrap center reveal">
+  <p>Built on the work of</p>
+  <a class="author" href="https://github.com/libzonda/core-keeper-dedicated-server">libzonda<small>core-keeper-dedicated-server</small></a>
+  <p class="note">The manager, dashboard and Docker image this project grew from. Thank you.</p>
 </div></section>
 
 <footer><div class="wrap">
-  Unofficial community project, AGPL-3.0. Core Keeper is made by Pugstorm. Original manager by libzonda.
+  Unofficial community project (AGPL-3.0). Core Keeper is made by Pugstorm; this is not affiliated with them.
   · <a href="https://github.com/nidduzzi/core-keeper-dedicated-server">Source</a>
   · <a href="https://github.com/nidduzzi/core-keeper-dedicated-server/releases">Releases</a>
-  · <a href="https://github.com/nidduzzi/core-keeper-dedicated-server/issues">Issues</a>
+  · <a href="docs.html">Docs</a>
 </div></footer>
 <script src="app.js" defer></script>
 </body>
