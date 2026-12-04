@@ -90,8 +90,16 @@ jobs:
           CK_NO_BROWSER=1 ./corekeeper-manager.exe --port 18090 > manager.log 2>&1 &
           for _ in $(seq 1 30); do curl -sf http://127.0.0.1:18090/healthz >/dev/null && break; sleep 1; done
           curl -sf -X POST -H 'Origin: http://127.0.0.1:18090' http://127.0.0.1:18090/api/game/install
-          for i in $(seq 1 180); do
-            curl -sf http://127.0.0.1:18090/api/system | grep -q '"gameInstalled":true' && exit 0
-            sleep 10
+          for i in $(seq 1 20); do
+            s=$(curl -sf http://127.0.0.1:18090/api/system)
+            echo "$(date +%T) $s"
+            echo "$s" | grep -q '"gameInstalled":true' && exit 0
+            sleep 30
           done
           cat manager.log; exit 1
+      - name: Diagnose SteamCMD directly
+        if: failure()
+        run: |
+          cd "$RUNNER_TEMP/app"
+          ls -la steamcmd game 2>&1 | head -30
+          timeout 120 ./steamcmd/steamcmd.exe +login anonymous +quit 2>&1 | tail -40 || echo "steamcmd exit/timeout: $?"
