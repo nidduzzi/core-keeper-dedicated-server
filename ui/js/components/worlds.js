@@ -17,6 +17,22 @@ export default () => ({
   progress: 0,
   rename: { index: 0, name: '' },
 
+  async findSaves() {
+    const r = await this.$store.finder.ask();
+    if (!r) return;
+    this.busy = true;
+    try {
+      const res = await api.post('/api/saves/import', { id: r.id, name: r.name }, { instance: this.id });
+      this.$store.ui.ok(t('findImported', { slot: res.slot }));
+      await this.$store.app.refresh();
+      await this.load();
+    } catch (e) {
+      this.$store.ui.fail(e);
+    } finally {
+      this.busy = false;
+    }
+  },
+
   get visible() { return this.$store.app.route === 'worlds'; },
   get id() { return this.$store.app.currentId; },
   get hasInstance() { return !!this.id; },

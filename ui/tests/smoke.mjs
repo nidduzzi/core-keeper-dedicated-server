@@ -16,7 +16,7 @@ await page.waitForSelector('.sidebar a');
 ok('title', (await page.title()) === 'Core Keeper Manager');
 ok('nav highlights dashboard', (await page.locator('.sidebar a.active').innerText()) === 'Overview');
 await page.waitForFunction(() => window.Alpine && window.Alpine.store('app').loaded);
-ok('empty state shown', await page.locator('text=No instances yet').isVisible());
+ok('first-run guide shown', await page.locator('text=Get your server running').isVisible());
 
 // create an instance through the form
 await page.click('a[href="#/instances"]');
@@ -29,7 +29,7 @@ ok('direct-only fields hidden', !(await portField.isVisible()));
 await page.selectOption('form.card >> nth=0 >> select', 'direct');
 await portField.waitFor({ state: 'visible', timeout: 3000 }).catch(() => {});
 ok('direct-only fields shown', await portField.isVisible());
-await page.fill('input[maxlength="40"] >> nth=0', 'alpha');
+await page.locator('form.card input[maxlength="40"]').first().fill('alpha');
 await page.click('form.card >> nth=0 >> button.btn-primary');
 await page.waitForSelector('tbody tr');
 ok('instance row appears', (await page.locator('tbody tr td').first().innerText()) === 'alpha');

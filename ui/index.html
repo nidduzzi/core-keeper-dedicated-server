@@ -39,7 +39,65 @@
     <!-- Dashboard -->
     <section x-data="dashboard" x-cloak x-show="visible" aria-labelledby="h-dash">
       <h1 id="h-dash" x-t="navOverview"></h1>
-      <p class="muted" x-data x-cloak x-show="$store.app.noInstances" x-t="uiNoInstancesYet"></p>
+      <div class="card guide" x-data="getStarted" x-cloak x-show="visible">
+        <h2 x-t="guideTitle"></h2>
+        <p class="muted" x-t="guideIntro"></p>
+
+        <h3 x-t="guideStepFiles"></h3>
+        <p x-cloak x-show="filesReady" x-t="guideFilesReady"></p>
+        <div x-cloak x-show="filesMissing">
+          <p x-t="guideFilesMissing"></p>
+          <button class="btn" @click="downloadNow" :disabled="busy" x-t="guideDownloadNow"></button>
+        </div>
+        <div x-cloak x-show="downloading">
+          <p x-text="downloadText"></p>
+          <progress max="100" :value="percent"></progress>
+        </div>
+        <p class="banner banner-error" x-cloak x-show="downloadFailed" x-text="failedText"></p>
+
+        <h3 x-t="guideStepWorld"></h3>
+        <div class="choices" x-cloak x-show="isHome">
+          <button class="choice" @click="choose('new')"><strong x-t="guideNewWorld"></strong><span class="muted" x-t="guideNewWorldDesc"></span></button>
+          <button class="choice" @click="choose('existing')"><strong x-t="guideExistingWorld"></strong><span class="muted" x-t="guideExistingDesc"></span></button>
+        </div>
+
+        <form class="form" x-cloak x-show="isNew" @submit.prevent="start">
+          <label><span x-t="guideWorldName"></span> <input x-model="worldName" maxlength="40" :placeholder="namePlaceholder"></label>
+          <label><span x-t="guideGameMode"></span>
+            <select x-model.number="gameMode"><template x-for="m in modes" :key="m.value"><option :value="m.value" x-text="m.label"></option></template></select>
+          </label>
+          <fieldset class="join">
+            <legend x-t="guideJoinHow"></legend>
+            <label class="check"><input type="radio" name="join" value="sdr" x-model="network"> <span x-t="guideJoinRelay"></span></label>
+            <label class="check"><input type="radio" name="join" value="direct" x-model="network"> <span x-t="guideJoinDirect"></span></label>
+          </fieldset>
+          <label x-cloak x-show="isDirect"><span x-t="specPort"></span> <input type="number" min="1024" max="65535" x-model="port"></label>
+          <label x-cloak x-show="isDirect"><span x-t="uiPassword"></span> <input x-model="password" autocomplete="off"></label>
+          <p class="banner banner-error" x-cloak x-show="hasError" x-text="error"></p>
+          <div class="actions"><button type="button" class="btn" @click="back" x-t="guideBack"></button><button class="btn btn-primary" :disabled="cantStart" x-t="guideStartWorld"></button></div>
+        </form>
+
+        <form class="form" x-cloak x-show="isExisting" @submit.prevent="start">
+          <div class="actions"><button type="button" class="btn btn-primary" @click="findSaves" :disabled="busy" x-t="findSaves"></button></div>
+          <p x-cloak x-show="hasChosen" x-text="chosenText"></p>
+          <details>
+            <summary x-t="guideUploadInstead"></summary>
+            <p class="muted" x-t="guideUploadHint"></p>
+            <input type="file" accept=".gzip,.world,.zip" @change="onFile">
+            <p x-cloak x-show="hasFile" x-text="fileText"></p>
+          </details>
+          <label x-cloak x-show="hasChosen"><span x-t="guideWorldName"></span> <input x-model="worldName" maxlength="40"></label>
+          <fieldset class="join" x-cloak x-show="hasChosen">
+            <legend x-t="guideJoinHow"></legend>
+            <label class="check"><input type="radio" name="join2" value="sdr" x-model="network"> <span x-t="guideJoinRelay"></span></label>
+            <label class="check"><input type="radio" name="join2" value="direct" x-model="network"> <span x-t="guideJoinDirect"></span></label>
+          </fieldset>
+          <label x-cloak x-show="isDirect"><span x-t="specPort"></span> <input type="number" min="1024" max="65535" x-model="port"></label>
+          <label x-cloak x-show="isDirect"><span x-t="uiPassword"></span> <input x-model="password" autocomplete="off"></label>
+          <p class="banner banner-error" x-cloak x-show="hasError" x-text="error"></p>
+          <div class="actions"><button type="button" class="btn" @click="back" x-t="guideBack"></button><button class="btn btn-primary" :disabled="cantStart" x-t="guideStartWorld"></button></div>
+        </form>
+      </div>
       <div class="card" x-show="$store.app.hasInstances">
         <div class="card-head">
           <h2 x-text="instanceName"></h2>
@@ -48,6 +106,7 @@
           <button class="btn btn-small" @click="refresh" x-t="refresh"></button>
         </div>
         <p class="banner banner-warn" x-cloak x-show="restartRequired" x-t="uiRestartBanner"></p>
+        <div x-cloak x-show="installing"><p x-text="installText"></p><progress max="100" :value="install.percent"></progress></div>
         <dl class="facts">
           <div><dt x-t="uiWorld"></dt><dd x-text="worldName"></dd></div>
           <div><dt x-t="networkConnectionMode"></dt><dd x-text="modeText"></dd></div>
@@ -123,6 +182,30 @@
   <h2 id="cd-title" x-text="s.title"></h2>
   <p x-text="s.message"></p>
   <div class="actions"><button class="btn" @click="no" x-t="cancel"></button><button :class="s.cls" @click="yes" x-text="s.confirmText"></button></div>
+</dialog>
+
+<dialog x-data="finderDialog" @cancel.prevent="cancel" @click.self="cancel" aria-labelledby="fd-title" class="wide">
+  <h2 id="fd-title" x-t="findTitle"></h2>
+  <p class="muted" x-text="intro"></p>
+  <div class="actions"><button class="btn btn-primary" @click="search" :disabled="busy" x-text="searchText"></button></div>
+  <p class="banner banner-error" x-cloak x-show="error" x-text="error"></p>
+  <div x-cloak x-show="searched">
+    <p x-cloak x-show="none" x-t="findNone"></p>
+    <ul class="finds" x-cloak x-show="hasRows">
+      <template x-for="c in rows" :key="c.id">
+        <li><label class="find"><input type="radio" name="find-pick" :value="c.id" x-model="selected">
+          <span><strong x-text="c.title"></strong> <span class="muted small" x-text="c.detail"></span><br><code class="small" x-text="c.path"></code></span></label></li>
+      </template>
+    </ul>
+    <label x-cloak x-show="hasPick"><span x-t="findNameLabel"></span> <input x-model="name" maxlength="40"></label>
+    <details>
+      <summary x-text="searchedTitle"></summary>
+      <ul class="small"><template x-for="p in places" :key="p.key"><li><code x-text="p.path"></code> <span class="muted" x-text="p.note"></span></li></template></ul>
+    </details>
+  </div>
+  <label><span x-t="findFolderLabel"></span> <input x-model="folder" x-t:placeholder="findFolderHint"></label>
+  <div class="actions"><button class="btn" @click="searchFolder" :disabled="busy" x-t="findSearch"></button></div>
+  <div class="actions"><button class="btn" @click="cancel" x-t="cancel"></button><button class="btn btn-primary" @click="use" :disabled="noPick" x-t="findUse"></button></div>
 </dialog>
 
 <dialog x-data="restartDialog" @cancel.prevent="later" @click.self="later" aria-labelledby="rd-title">

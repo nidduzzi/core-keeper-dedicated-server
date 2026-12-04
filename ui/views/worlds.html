@@ -9,6 +9,8 @@
       <p class="banner banner-warn" x-cloak x-show="activePending" x-t="worldPendingGenerationTip"></p>
     </div>
 
+    <div class="actions"><button class="btn" @click="findSaves" :disabled="busy" x-t="findSaves"></button></div>
+
     <div class="card flush">
       <table>
         <thead><tr><th x-t="uiSlot"></th><th x-t="uiColName"></th><th x-t="metricStatus"></th><th x-t="worldMode"></th><th x-t="uiSize"></th><th x-t="uiModified"></th><th></th></tr></thead>

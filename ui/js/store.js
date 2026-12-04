@@ -19,6 +19,7 @@ export function registerStore(Alpine) {
     instances: [],
     currentId: load(STORAGE_KEY),
     status: { status: 'unknown' },
+    sys: { os: '', mode: '', canDetectSaves: false, gameInstalled: false, install: { running: false, percent: 0 } },
     error: '',
     loaded: false,
     timer: null,
@@ -48,6 +49,7 @@ export function registerStore(Alpine) {
           ? await api.get('/api/status', { instance: this.currentId })
           : { status: 'unknown' };
         this.error = '';
+        try { this.sys = await api.get('/api/system'); } catch { /* older manager without /api/system */ }
       } catch (e) {
         this.error = e.message;
       } finally {

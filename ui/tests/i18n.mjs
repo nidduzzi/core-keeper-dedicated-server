@@ -30,7 +30,7 @@ await page.selectOption('.lang select', 'en');
 await page.waitForFunction(() => document.documentElement.lang === 'en');
 ok('en labels', (await nav(0)) === 'Overview' && (await page.locator('.sidebar a[href="#/console"]').innerText()) === 'Live Logs');
 await page.goto(base + '#/instances');
-ok('x-t:placeholder translates attributes', (await page.locator('input[placeholder]').first().getAttribute('placeholder')) === 'same as name');
+ok('x-t:placeholder translates attributes', (await page.locator('[x-t\\:placeholder="uiSameAsName"]').first().getAttribute('placeholder')) === 'same as name');
 
 // A key that only exists in en/zh falls back to English in other languages.
 await page.selectOption('.lang select', 'ru');

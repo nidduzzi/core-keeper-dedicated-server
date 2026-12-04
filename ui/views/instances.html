@@ -28,15 +28,18 @@
   <form class="card form" @submit.prevent="create">
     <label><span x-t="instanceName"></span> <input x-model="form.name" required maxlength="40"></label>
     <label><span x-t="uiWorldName"></span> <input x-model="form.worldName" maxlength="40" x-t:placeholder="uiSameAsName"></label>
-    <label><span x-t="uiWorldSlot"></span> <input type="number" min="0" max="29" x-model.number="form.worldIndex"></label>
-    <label><span x-t="maxPlayers"></span> <input type="number" min="1" max="100" x-model.number="form.maxPlayers"></label>
+    <details class="more">
+      <summary x-t="guideAdvanced"></summary>
+      <label><span x-t="uiWorldSlot"></span> <input type="number" min="0" max="29" x-model.number="form.worldIndex"></label>
+      <label><span x-t="maxPlayers"></span> <input type="number" min="1" max="100" x-model.number="form.maxPlayers"></label>
+    </details>
     <label><span x-t="networkConnectionMode"></span>
       <select x-model="form.networkMode">
         <option value="sdr" x-t="uiNetSdr"></option>
         <option value="direct" x-t="uiNetDirect"></option>
       </select>
     </label>
-    <label x-show="isDirect"><span x-t="specPort"></span> <input type="number" min="1024" max="65535" x-model.number="form.port"></label>
+    <label x-show="isDirect"><span x-t="specPort"></span> <input type="number" min="1024" max="65535" x-model.number="form.port" x-t:placeholder="uiPortAuto"></label>
     <label x-show="isDirect"><span x-t="uiPassword"></span> <input x-model="form.password" autocomplete="off"></label>
     <p class="banner banner-error" x-cloak x-show="formError" x-text="formError"></p>
     <div class="actions"><button class="btn btn-primary" :disabled="creating" x-t="create"></button></div>

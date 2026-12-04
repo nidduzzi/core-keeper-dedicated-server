@@ -1,7 +1,7 @@
 import { api } from '../api.js';
 import { t } from '../i18n.js';
 
-const blank = () => ({ name: '', networkMode: 'sdr', port: 27015, password: '', worldIndex: 0, worldName: '', maxPlayers: 10 });
+const blank = () => ({ name: '', networkMode: 'sdr', port: '', password: '', worldIndex: 0, worldName: '', maxPlayers: 10 });
 
 export default () => ({
   form: blank(),
@@ -37,6 +37,9 @@ export default () => ({
     this.creating = true;
     try {
       const body = { ...this.form, name: this.form.name.trim(), worldName: this.form.worldName.trim() || this.form.name.trim() };
+      // A port only means something for Direct connect; left empty the manager picks a free one.
+      if (!this.isDirect || !body.port) delete body.port;
+      if (!this.isDirect) delete body.password;
       const res = await api.post('/api/instances', body);
       this.form = blank();
       await this.$store.app.refresh();

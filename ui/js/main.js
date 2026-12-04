@@ -12,6 +12,8 @@ import discord from './components/discord.js';
 import admins from './components/admins.js';
 import about from './components/about.js';
 import langPicker from './components/lang-picker.js';
+import getStarted from './components/getstarted.js';
+import { registerFinder, finderDialog } from './components/finder.js';
 
 // This module is listed before the Alpine script in index.html, so this listener is registered
 // before Alpine starts and fires.
@@ -20,6 +22,7 @@ document.addEventListener('alpine:init', () => {
   installI18n(Alpine);
   registerStore(Alpine);
   registerUi(Alpine);
+  registerFinder(Alpine);
   Alpine.data('nav', nav);
   Alpine.data('topbar', topbar);
   Alpine.data('confirmDialog', confirmDialog);
@@ -36,4 +39,6 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('admins', admins);
   Alpine.data('about', about);
   Alpine.data('langPicker', langPicker);
+  Alpine.data('getStarted', getStarted);
+  Alpine.data('finderDialog', finderDialog);
 });

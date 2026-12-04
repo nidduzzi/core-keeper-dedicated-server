@@ -25,10 +25,10 @@ ok('active world card', (await sec.locator('.card-head h2').innerText()).include
 ok('not-generated notice for a fresh world', await sec.locator('.banner-warn').isVisible());
 
 // create
-await page.locator('form').first().locator('input').first().fill('Second');
-await page.locator('form').first().locator('input[type=number]').nth(1).fill('12345');
-await page.locator('form').first().locator('select').selectOption({ label: 'Creative Mode' });
-await page.locator('form').first().getByRole('button', { name: 'Create World Save' }).click();
+await page.locator('section[aria-labelledby="h-worlds"] form').first().locator('input').first().fill('Second');
+await page.locator('section[aria-labelledby="h-worlds"] form').first().locator('input[type=number]').nth(1).fill('12345');
+await page.locator('section[aria-labelledby="h-worlds"] form').first().locator('select').selectOption({ label: 'Creative Mode' });
+await page.locator('section[aria-labelledby="h-worlds"] form').first().getByRole('button', { name: 'Create World Save' }).click();
 await page.waitForSelector('tbody tr:has-text("Second")');
 let w = (await worlds()).find((x) => x.name === 'Second');
 ok('world created with seed and mode', !!w && w.seed === 12345 && w.mode === 2, JSON.stringify(w));
@@ -57,8 +57,8 @@ ok('active world cannot be deleted from the UI', await row('Second B').getByRole
 const dir = mkdtempSync(join(tmpdir(), 'ckw-'));
 const f = join(dir, 'Imported Save.world.gzip');
 writeFileSync(f, Buffer.alloc(300000, 7));
-await page.locator('input[type=file]').setInputFiles(f);
-ok('placeholder follows the file name', (await page.locator('form').nth(1).locator('input').nth(1).getAttribute('placeholder')) === 'Imported Save');
+await page.locator('section[aria-labelledby="h-worlds"] input[type=file]').setInputFiles(f);
+ok('placeholder follows the file name', (await page.locator('section[aria-labelledby="h-worlds"] form').nth(1).locator('input').nth(1).getAttribute('placeholder')) === 'Imported Save');
 await page.getByRole('button', { name: 'Import World', exact: true }).click();
 await page.waitForSelector('tbody tr:has-text("Imported Save")');
 const imp = (await worlds()).find((x) => x.name === 'Imported Save');

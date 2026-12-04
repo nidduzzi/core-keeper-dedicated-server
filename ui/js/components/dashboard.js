@@ -1,5 +1,5 @@
 import { api } from '../api.js';
-import { uptime } from '../format.js';
+import { uptime, bytes } from '../format.js';
 import { t } from '../i18n.js';
 import { statusLabel, modeLabel } from '../store.js';
 
@@ -23,6 +23,9 @@ export default () => ({
   get playersText() { return this.s.maxPlayers ? t('uiPlayersMax', { count: this.s.maxPlayers }) : '-'; },
   get portText() { return this.s.port ? String(this.s.port) : '-'; },
   get pidText() { return this.s.pid ? String(this.s.pid) : '-'; },
+  get install() { return this.$store.app.sys.install || {}; },
+  get installing() { return !!this.install.running && !!this.install.totalBytes; },
+  get installText() { return t('dashDownloading', { percent: Math.round(this.install.percent || 0), done: bytes(this.install.doneBytes), total: bytes(this.install.totalBytes) }); },
   get restartRequired() { return !!this.s.restartRequired; },
   get startText() { return this.state === 'starting' ? t('startingServer') : t('startServer'); },
   get gameIdNotice() {
