@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 )
@@ -94,7 +95,7 @@ func TestScanProtonInOtherLibraryAndFlatpak(t *testing.T) {
 	home := t.TempDir()
 	lib := t.TempDir()
 	steam := filepath.Join(home, ".local", "share", "Steam")
-	vdf := "\"libraryfolders\"\n{\n\"0\"\n{\n\"path\" \"" + steam + "\"\n}\n\"1\"\n{\n\"path\" \"" + lib + "\"\n}\n}"
+	vdf := "\"libraryfolders\"\n{\n\"0\"\n{\n\"path\" \"" + vdfEscape(steam) + "\"\n}\n\"1\"\n{\n\"path\" \"" + vdfEscape(lib) + "\"\n}\n}"
 	put(t, filepath.Join(steam, "steamapps", "libraryfolders.vdf"), []byte(vdf), time.Time{})
 	proton := filepath.Join(lib, "steamapps", "compatdata", coreKeeperAppID, "pfx", "drive_c", "users", "steamuser", "AppData", "LocalLow", "Pugstorm", "Core Keeper", "Steam", "76561198000000004", "worlds")
 	put(t, filepath.Join(proton, "3.world.gzip"), gz(t, "proton"), time.Time{})
@@ -222,3 +223,6 @@ func TestUploadImportOnFreshInstanceUsesSlotZero(t *testing.T) {
 		t.Fatalf("second upload should use slot 1, got %d (%v)", next, err)
 	}
 }
+
+// vdfEscape writes a path the way Steam does: backslashes doubled.
+func vdfEscape(p string) string { return strings.ReplaceAll(p, `\`, `\\`) }

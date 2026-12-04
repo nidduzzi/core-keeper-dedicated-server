@@ -5,6 +5,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"testing"
 )
 
@@ -75,7 +76,7 @@ func TestResolvePassword(t *testing.T) {
 	if b := resolveAdminPassword("", "0.0.0.0", dir); a != b {
 		t.Fatal("generated password must persist")
 	}
-	if fi, err := os.Stat(filepath.Join(dir, ".admin_password")); err != nil || fi.Mode().Perm() != 0o600 {
+	if fi, err := os.Stat(filepath.Join(dir, ".admin_password")); err != nil || (runtime.GOOS != "windows" && fi.Mode().Perm() != 0o600) {
 		t.Fatalf("password file perms: %v %v", err, fi)
 	}
 	for _, b := range []string{"127.0.0.1", "::1", "[::1]", "localhost"} {

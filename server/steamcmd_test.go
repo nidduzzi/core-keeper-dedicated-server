@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -59,7 +60,7 @@ func TestExtractWritesFiles(t *testing.T) {
 	if err := extractTarGz(makeTarGz(t, map[string]string{"steamcmd.sh": "#!/bin/sh\nexit 0\n", "linux32/steamcmd": "bin"}), d2); err != nil {
 		t.Fatal(err)
 	}
-	if info, err := os.Stat(filepath.Join(d2, "steamcmd.sh")); err != nil || info.Mode()&0100 == 0 {
+	if info, err := os.Stat(filepath.Join(d2, "steamcmd.sh")); err != nil || (runtime.GOOS != "windows" && info.Mode()&0100 == 0) {
 		t.Errorf("steamcmd.sh missing or not executable: %v %v", info, err)
 	}
 }
