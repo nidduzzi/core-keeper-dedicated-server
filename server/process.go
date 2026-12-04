@@ -328,7 +328,11 @@ func (pm *ProcessManager) UpdateServer(steamUser, steamPass string) error {
 func (pm *ProcessManager) runSteamCmdUpdate(ctx context.Context, cfg ServerConfig, steamUser, steamPass string) error {
 	pm.BroadcastLog("[SteamCMD] Connecting to SteamCMD to check Core Keeper Dedicated Server (AppID: 1963720)...")
 
-	steamcmdPath := findSteamCmd()
+	steamcmdPath, err := resolveSteamCmd(pm.BroadcastLog)
+	if err != nil {
+		pm.BroadcastLog(fmt.Sprintf("[SteamCMD] %v", err))
+		return err
+	}
 	loginArgs := []string{"+login", "anonymous"}
 	if steamUser != "" {
 		loginArgs = []string{"+login", steamUser, steamPass}
@@ -892,46 +896,6 @@ func scanLinesOrCR(data []byte, atEOF bool) (advance int, token []byte, err erro
 		return len(data), data, nil
 	}
 	return 0, nil, nil
-}
-
-func findSteamCmd() string {
-	if runtime.GOOS == "windows" {
-		if _, err := exec.LookPath("steamcmd.exe"); err == nil {
-			return "steamcmd.exe"
-		}
-		if _, err := exec.LookPath("steamcmd"); err == nil {
-			return "steamcmd"
-		}
-		winPaths := []string{
-			"steamcmd.exe",
-			".\\steamcmd\\steamcmd.exe",
-			"C:\\steamcmd\\steamcmd.exe",
-			"C:\\Program Files (x86)\\Steam\\steamcmd.exe",
-		}
-		for _, p := range winPaths {
-			if _, err := os.Stat(p); err == nil {
-				return p
-			}
-		}
-		return "steamcmd.exe"
-	}
-
-	if _, err := exec.LookPath("steamcmd"); err == nil {
-		return "steamcmd"
-	}
-	commonPaths := []string{
-		"/usr/games/steamcmd",
-		"/usr/bin/steamcmd",
-		"/home/steam/.local/share/Steam/steamcmd/steamcmd.sh",
-		"/home/steam/steamcmd/steamcmd.sh",
-		"/steamcmd/steamcmd.sh",
-	}
-	for _, p := range commonPaths {
-		if _, err := os.Stat(p); err == nil {
-			return p
-		}
-	}
-	return "steamcmd"
 }
 
 func fileExists(path string) bool {

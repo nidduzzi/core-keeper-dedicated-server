@@ -1086,29 +1086,17 @@ func (mm *ModManager) InstallSteamWorkshopMod(workshopID string, logFn func(stri
 
 	logFn(fmt.Sprintf("[Steamworks] Downloading Workshop Mod: ID %s for Core Keeper (AppID 1621690)...", workshopID))
 
-	// Find steamcmd binary
-	steamcmdPath := "steamcmd"
-	if p, err := exec.LookPath("steamcmd"); err == nil {
-		steamcmdPath = p
-	} else {
-		commonPaths := []string{
-			"/usr/games/steamcmd",
-			"/usr/bin/steamcmd",
-			"/home/steam/.local/share/Steam/steamcmd/steamcmd.sh",
-			"/home/steam/steamcmd/steamcmd.sh",
-			"/steamcmd/steamcmd.sh",
-		}
-		for _, cp := range commonPaths {
-			if _, err := os.Stat(cp); err == nil {
-				steamcmdPath = cp
-				break
-			}
-		}
+	steamcmdPath, err := resolveSteamCmd(logFn)
+	if err != nil {
+		return nil, err
 	}
 
 	homeDir := os.Getenv("HOME")
-	if homeDir == "" {
-		homeDir = "/home/steam"
+	if homeDir == "" || !dirExists(homeDir) {
+		homeDir, _ = os.UserHomeDir()
+	}
+	if homeDir == "" || !dirExists(homeDir) {
+		homeDir = os.TempDir()
 	}
 
 	var proxyURL string
@@ -1157,7 +1145,6 @@ func (mm *ModManager) InstallSteamWorkshopMod(workshopID string, logFn func(stri
 	}
 
 	var output string
-	var err error
 
 	if proxyURL != "" {
 		logFn(fmt.Sprintf("[SteamCMD] Downloading Workshop item via configured proxy: %s", proxyURL))
