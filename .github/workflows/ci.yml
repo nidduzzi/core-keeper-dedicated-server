@@ -10,8 +10,12 @@ permissions:
 
 jobs:
   server:
-    name: Go vet and tests
-    runs-on: ubuntu-latest
+    name: Go vet and tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
       - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5

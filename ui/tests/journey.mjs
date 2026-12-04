@@ -239,7 +239,35 @@ async function J4() {
   } finally { s.stop(); }
 }
 
-const all = { J1, J2, J3, J4 };
+// ---------------------------------------------------------------- J5: fresh install -> upload a world file instead
+async function J5() {
+  const save = goodWorld('uploaded world');
+  const s = await launch('J5-upload-world');
+  try {
+    await withBrowser(async (browser) => {
+      const page = await openPage(browser, 'J5-upload-world', s.base);
+      await page.getByRole('button', { name: /Continue an existing world/ }).click();
+      await page.locator('summary', { hasText: 'Upload a world file instead' }).click();
+      const file = join(s.root, '3.world.gzip');
+      writeFileSync(file, save);
+      await page.locator('input[type=file]:visible').setInputFiles(file);
+      await page.getByText(/3\.world\.gzip \(/).waitFor();
+      ok('J5 the chosen file is shown before anything is imported', true);
+      await page.shot('file-chosen');
+      await page.getByRole('button', { name: 'Start my world' }).click();
+      const st = await runningWithGameId(s);
+      ok('J5 server runs', st.status === 'running');
+      const rec = savedArgs(s.app);
+      ok('J5 the game found the uploaded world in the slot it was started with', rec.existed === true, JSON.stringify(rec));
+      const copied = readFileSync(join(instanceDir(s.app), 'worlds', `${rec.slot}.world.gzip`));
+      ok('J5 the uploaded bytes are what the game loaded', Buffer.compare(copied, save) === 0);
+      await page.shot('running');
+      ok('J5 no browser errors', page.errors.length === 0, page.errors.join(' | '));
+    });
+  } finally { s.stop(); }
+}
+
+const all = { J1, J2, J3, J4, J5 };
 for (const [k, fn] of Object.entries(all)) {
   if (ONLY && ONLY !== k) continue;
   console.log(`--- ${k}`);

@@ -77,10 +77,43 @@ jobs:
             dist/*.tar.gz
             dist/*.sha256
 
+  verify-windows:
+    name: Journey against the Windows build
+    needs: build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5
+        with:
+          go-version-file: server/go.mod
+          cache-dependency-path: server/go.sum
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '24.22.0'
+      - run: npm ci --ignore-scripts
+        working-directory: ui
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0
+        with:
+          name: CoreKeeper-Manager-windows-amd64
+          path: dist
+      - name: Journey against the unpacked release archive
+        env:
+          STUBS: ${{ runner.temp }}/stubs
+          CHROME: C:\Program Files\Google\Chrome\Application\chrome.exe
+        run: |
+          mkdir -p "$STUBS"
+          (cd testtools && go build -o "$STUBS/steamcmd.exe" ./fakesteamcmd && go build -o "$STUBS/fakegame.exe" ./fakegame)
+          unzip -q dist/CoreKeeper-Manager-windows-amd64.zip -d dist/unpacked
+          export MANAGER="$PWD/dist/unpacked/CoreKeeper-Manager-windows-amd64/corekeeper-manager.exe"
+          (cd ui && node tests/journey.mjs)
+
   release:
     name: Publish release
     if: github.ref_type == 'tag'
-    needs: build
+    needs: [build, verify-windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write
