@@ -96,9 +96,11 @@ services:
       # Web Management Dashboard (localhost only; see Security below to expose it)
       - "127.0.0.1:8080:8080"
       # Batch UDP Port Range for Multi-Instance Direct Connect
-      # (Reserve ports for instances using Direct Connect, e.g. 27015, 27025, 27035...)
+      # (Reserve ports for instances using Direct Connect, e.g. 27015, 27025; each instance also uses port+1 for queries.
+      # The range stops at 27035 on purpose: 27036 is used by the Steam client (Remote Play),
+      # and publishing it fails when Steam runs on the same host.)
       # In Steam SDR mode, official relay is used so no UDP port forwarding is needed.
-      - "27015-27065:27015-27065/udp"
+      - "27015-27035:27015-27035/udp"
     environment:
       # Web Dashboard Port (Default: 8080)
       - WEB_PORT=8080
@@ -106,9 +108,10 @@ services:
       # - ADMIN_PASSWORD=change-me
     volumes:
       # Persistent storage (all instances, configs, saves, and shared mods)
-      - ./server-data:/server/data
+      # The :Z suffix lets SELinux hosts (Fedora, RHEL) with Podman use the bind mounts; Docker without SELinux ignores it.
+      - ./server-data:/server/data:Z
       # Game server binaries (auto-downloaded & updated via SteamCMD)
-      - ./server-game:/server/game
+      - ./server-game:/server/game:Z
 ```
 
 > [!TIP]
@@ -181,6 +184,12 @@ A second, much lighter dashboard is served at **`/ui/`** (e.g. `http://localhost
 - **Installable:** it has a web app manifest, so browsers offer to install it, but only on `localhost` or over HTTPS. Plain `http://<lan-ip>:8080` just opens in a tab.
 - **Tests:** `cd ui && npm ci --ignore-scripts && npm run vendor`, then run any `tests/*.mjs` (headless Chromium via `playwright-core`; see the usage line at the top of each file). CI runs all of them plus the dependency and locale checks.
 - `/` redirects to `/ui/`. The Flutter UI is gone; the old `web/` sources are in git history.
+
+## 🚚 Migrating an existing dedicated server
+
+Point `server-data` at your old data folder (or copy it in): on first start, when there is no `instances.json` but saves or a `ServerConfig.json` exist, the manager imports them as one instance. World slot, world name, password, player limit, world info and admins carry over; your originals are copied, not moved. Set `NETWORK_MODE=direct` (and `PORT`) on the container if the old server used direct connect, otherwise it starts in Steam relay mode. The game files can be reused as `server-game` to skip the download (set `AUTO_UPDATE=false` to keep them as they are).
+
+On SELinux hosts (Fedora, RHEL) with Podman, the bind mounts need the `:Z` label, and files you copy in *after* the container exists keep the wrong label, so the game fails with `Permission denied` on the world folder. Copy first, then recreate the container (`podman rm -f` and run it again, or `podman compose up -d --force-recreate`) so the labels are reapplied.
 
 ## 🔒 Security
 
