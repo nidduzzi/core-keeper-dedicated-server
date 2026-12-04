@@ -326,6 +326,21 @@ func (pm *ProcessManager) UpdateServer(steamUser, steamPass string) error {
 }
 
 func (pm *ProcessManager) runSteamCmdUpdate(ctx context.Context, cfg ServerConfig, steamUser, steamPass string) error {
+	if !gameInstall.snapshot().Running {
+		gameInstall.begin()
+	}
+	err := pm.runSteamCmdUpdateInner(ctx, cfg, steamUser, steamPass)
+	detail := ""
+	if err != nil {
+		if logs := pm.GetLogs(); len(logs) > 0 {
+			detail = logs[len(logs)-1]
+		}
+	}
+	gameInstall.end(err, detail)
+	return err
+}
+
+func (pm *ProcessManager) runSteamCmdUpdateInner(ctx context.Context, cfg ServerConfig, steamUser, steamPass string) error {
 	pm.BroadcastLog("[SteamCMD] Connecting to SteamCMD to check Core Keeper Dedicated Server (AppID: 1963720)...")
 
 	steamcmdPath, err := resolveSteamCmd(pm.BroadcastLog)
@@ -799,6 +814,10 @@ func (pm *ProcessManager) streamPipe(r io.Reader, prefix string) {
 			continue
 		}
 		pm.BroadcastLog(fmt.Sprintf("%s %s", prefix, text))
+
+		if phase, pct, done, total, ok := parseSteamProgress(text); ok {
+			gameInstall.progress(phase, pct, done, total)
+		}
 
 		// Check player connect / disconnect
 		if matches := rePlayerConnect.FindStringSubmatch(text); len(matches) > 1 {

@@ -236,6 +236,10 @@ func main() {
 		})
 	})
 
+	// Host information and game-file installation, usable before any instance exists
+	mux.HandleFunc("/api/system", handleSystem(*serverDir))
+	mux.HandleFunc("/api/game/install", handleGameInstall(globalConfigMgr))
+
 	// Server Control & Status (Instance-Aware)
 	mux.HandleFunc("/api/status", func(w http.ResponseWriter, r *http.Request) {
 		if r.Method != http.MethodGet {
