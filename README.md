@@ -172,7 +172,7 @@ A single program with the dashboard built in, no Docker needed. Download the arc
 - Linux needs the 32-bit libraries SteamCMD uses (Debian/Ubuntu `lib32gcc-s1`, Fedora `glibc.i686 libstdc++.i686`) and a display for the game's OpenGL context: a desktop session, or install `xvfb` and the manager uses it.
 - Build it yourself: `cd ui && npm ci --ignore-scripts && npm run vendor`, then `sh scripts/embed-ui.sh && cd server && go build -o corekeeper-manager .` (set `GOOS=windows` for the `.exe`).
 - Why no macOS build: the dedicated server is only published for Windows and Linux. Run the Docker image on a Mac instead.
-- The same data folder works for both ways: point the container's `server-data` at the app's `data/` (or the other way round) to move a world between them.
+- The data folders use the same layout, so a world should be movable between the two (copy `data/` to `server-data/` or back); I have not tried it.
 
 ## 🏢 Multi-Instance Setup & Networking
 
