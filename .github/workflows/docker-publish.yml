@@ -16,7 +16,18 @@ permissions:
 
 jobs:
   build-and-push:
+    name: image (${{ matrix.name }})
     runs-on: ubuntu-latest
+    # Three images from one Dockerfile: the default (dashboard, software rendering), the same with GPU
+    # rendering for Linux hosts with a /dev/dri node, and one without the dashboard. Only linux/amd64:
+    # the game server has no ARM build. Native apps and the GitHub release come from release-native.yml.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: default, variant: gui, gpu: 'false', suffix: '' }
+          - { name: gpu, variant: gui, gpu: 'true', suffix: '-gpu' }
+          - { name: headless, variant: headless, gpu: 'false', suffix: '-headless' }
     # 严格守卫：双重确保只有 Tag 推送或手动触发才会执行构建
     if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
     env:
@@ -61,6 +72,9 @@ jobs:
         uses: docker/metadata-action@c299e40c65443455700f0fdfc63efafe5b349051 # v5
         with:
           images: ${{ steps.img-names.outputs.images }}
+          flavor: |
+            latest=false
+            suffix=${{ matrix.suffix }}
           tags: |
             type=semver,pattern={{version}}
             type=semver,pattern={{major}}.{{minor}}
@@ -78,13 +92,14 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
-            VARIANT=gui
+            VARIANT=${{ matrix.variant }}
+            GPU=${{ matrix.gpu }}
             APP_VERSION=${{ github.ref_name }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          cache-from: type=gha,scope=${{ matrix.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.name }}
 
       - name: Update Docker Hub Description
-        if: env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
+        if: matrix.name == 'default' && env.DOCKERHUB_USERNAME != '' && env.DOCKERHUB_TOKEN != ''
         uses: peter-evans/dockerhub-description@432a30c9e07499fd01da9f8a49f0faf9e0ca5b77 # v4
         with:
           username: ${{ env.DOCKERHUB_USERNAME }}
@@ -92,11 +107,3 @@ jobs:
           repository: ${{ steps.img-names.outputs.dh_repo }}
           readme-filepath: ./README_dockerhub.md
           short-description: "Core Keeper Dedicated Server with Web GUI, Multi-instance, Steam SDR & Direct Connect, Mod.io & Workshop."
-
-      - name: Create GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@3bb12739c298aeb8a4eeaf626c5b8d85266b0e65 # v2
-        with:
-          name: Release ${{ github.ref_name }}
-          generate_release_notes: true
-
