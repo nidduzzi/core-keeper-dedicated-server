@@ -139,7 +139,7 @@
                 </dd>
               </div>
               <div><dt x-t="connPort"></dt><dd><code class="mono big" x-text="port"></code> <button class="btn btn-small" @click="copyPort" x-t="connCopy"></button></dd></div>
-              <div x-cloak x-show="hasPassword"><dt x-t="uiPassword"></dt><dd><code class="mono" x-text="password"></code> <button class="btn btn-small" @click="copyPassword" x-t="connCopy"></button></dd></div>
+              <div x-cloak x-show="hasPassword"><dt x-t="uiPassword"></dt><dd><code class="mono" x-text="shownPassword"></code> <button class="btn btn-small" @click="toggleReveal" x-text="revealLabel"></button> <button class="btn btn-small" @click="copyPassword" x-t="connCopy"></button></dd></div>
             </dl>
             <div class="actions">
               <button class="btn btn-primary" @click="copyAll" :disabled="!canCopy" x-t="connCopyAll"></button>

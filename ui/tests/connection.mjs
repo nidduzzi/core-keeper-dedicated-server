@@ -22,7 +22,11 @@ const card = page.locator('[x-data="connection"]');
 await card.waitFor();
 await page.waitForFunction(() => document.querySelector('[x-data="connection"] dl.conn'));
 ok('port is shown', (await card.locator('dl.conn').innerText()).includes('27015'));
-ok('password is shown for the owner', (await card.locator('dl.conn').innerText()).includes('secret1'));
+ok('password is hidden by default', !(await card.locator('dl.conn').innerText()).includes('secret1'));
+await card.getByRole('button', { name: 'Show' }).click();
+ok('password shows after Show', (await card.locator('dl.conn').innerText()).includes('secret1'));
+await card.getByRole('button', { name: 'Hide' }).click();
+ok('password hides again', !(await card.locator('dl.conn').innerText()).includes('secret1'));
 
 // set an address by hand, it is offered, chosen and remembered
 await card.locator('summary').click();
