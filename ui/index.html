@@ -126,10 +126,36 @@
 
       <div class="card" x-cloak x-show="$store.app.hasInstances">
         <template x-if="isDirect">
-          <div>
+          <div x-data="connection">
             <h2 x-t="directTitle"></h2>
-            <p x-text="directPortText"></p>
-            <p class="muted" x-t="directTip"></p>
+            <p class="muted" x-t="connIntro"></p>
+            <p class="banner banner-warn" x-cloak x-show="noHosts" x-t="connNoAddress"></p>
+            <dl class="conn">
+              <div x-cloak x-show="hasHosts">
+                <dt x-t="connAddress"></dt>
+                <dd>
+                  <select x-model="host" @change="choose"><template x-for="o in options" :key="o.value"><option :value="o.value" x-text="o.label"></option></template></select>
+                  <button class="btn btn-small" @click="copyHost" :disabled="!canCopy" x-t="connCopy"></button>
+                </dd>
+              </div>
+              <div><dt x-t="connPort"></dt><dd><code class="mono big" x-text="port"></code> <button class="btn btn-small" @click="copyPort" x-t="connCopy"></button></dd></div>
+              <div x-cloak x-show="hasPassword"><dt x-t="uiPassword"></dt><dd><code class="mono" x-text="password"></code> <button class="btn btn-small" @click="copyPassword" x-t="connCopy"></button></dd></div>
+            </dl>
+            <div class="actions">
+              <button class="btn btn-primary" @click="copyAll" :disabled="!canCopy" x-t="connCopyAll"></button>
+              <button class="btn" @click="test" :disabled="testing || !canCopy" x-t="connTest"></button>
+            </div>
+            <p :class="resultClass" x-cloak x-show="hasResult" x-text="resultText"></p>
+            <details>
+              <summary x-t="connOther"></summary>
+              <p class="muted small" x-t="connOtherHint"></p>
+              <form class="form" @submit.prevent="useOther">
+                <input x-model="other" maxlength="100" autocomplete="off" aria-label="Address">
+                <button class="btn btn-small" :disabled="cantOther" x-t="connUse"></button>
+                <button type="button" class="btn btn-small" @click="forget" x-t="connForget"></button>
+              </form>
+            </details>
+            <p class="muted small" x-t="directTip"></p>
           </div>
         </template>
         <template x-if="!isDirect">

@@ -13,6 +13,7 @@ import admins from './components/admins.js';
 import about from './components/about.js';
 import langPicker from './components/lang-picker.js';
 import getStarted from './components/getstarted.js';
+import connection from './components/connection.js';
 import { registerFinder, finderDialog } from './components/finder.js';
 
 // This module is listed before the Alpine script in index.html, so this listener is registered
@@ -40,5 +41,6 @@ document.addEventListener('alpine:init', () => {
   Alpine.data('about', about);
   Alpine.data('langPicker', langPicker);
   Alpine.data('getStarted', getStarted);
+  Alpine.data('connection', connection);
   Alpine.data('finderDialog', finderDialog);
 });

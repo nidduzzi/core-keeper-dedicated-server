@@ -152,6 +152,12 @@ In a container the host's Steam folders are not visible. Mount the save folder r
 
 The paths for Proton, Flatpak, Snap and Steam Cloud are educated guesses from how those layouts work, not something I verified on every setup. If your saves are elsewhere, use the folder box or upload.
 
+### Telling friends how to connect (Direct mode)
+
+For an IP + port server the Overview page has a **Connection details** card: this computer's addresses (home network first, then VPN, plus the computer name), the port and the password, each with a Copy button, and **Copy message for a friend**. If there is more than one address, pick one; it is remembered. **Test** asks the server from this computer and says whether it answered. It only tests addresses on this computer or your local network.
+
+The address is detected from the computer's network interfaces, skipping container and virtual ones. In a Docker bridge network the container only sees its own address, so set `ADVERTISE_HOST` to the host's address. Rootless Podman with `pasta` (the Fedora default) shows the host's real address, so detection works there. A router reservation keeps a DHCP address from changing; the computer name is not guaranteed to work on every system.
+
 ### How the first run is tested
 
 `journeys.yml` runs every step above against the built app on Linux and Windows (and checks the container image comes up empty) with stand-ins for SteamCMD and the game, and saves a screenshot of each step as a run artifact. `real-install.yml` repeats the download and start with the real SteamCMD and server weekly, because it depends on Valve's servers.
@@ -314,6 +320,7 @@ Only the Web service settings can be optionally overridden:
 | **`WEB_PORT`** | `8080` | Port for the Web management dashboard |
 | **`BIND_ADDR`** | `127.0.0.1` (`0.0.0.0` in the Docker image) | Address the dashboard listens on |
 | **`CK_IMPORT_DIR`** | `/import` | Extra folder the "Find my saves" finder reads (mount saves there, read-only) |
+| **`ADVERTISE_HOST`** | *(detected)* | Address shown to friends in Connection details (IP or name). Needed in a Docker bridge network; otherwise optional |
 | **`ADMIN_PASSWORD`** | *(generated)* | Password for user `admin`. Required-by-default on non-loopback binds; empty = generated and saved to `<data>/.admin_password` |
 
 ---

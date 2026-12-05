@@ -158,3 +158,9 @@ dialog.wide { width: min(640px, calc(100vw - 32px)); }
 .find { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; cursor: pointer; }
 .find code { word-break: break-all; }
 dialog.wide li, dialog.wide code { overflow-wrap: anywhere; }
+dl.conn { margin: 12px 0; }
+dl.conn > div { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 6px 0; }
+dl.conn dt { min-width: 90px; color: var(--muted, #666); }
+dl.conn dd { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+dl.conn select { max-width: 100%; min-width: 0; }
+dl.conn dd { min-width: 0; max-width: 100%; }

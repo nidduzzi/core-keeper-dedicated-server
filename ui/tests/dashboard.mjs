@@ -34,7 +34,8 @@ ok('cancel leaves the server alone', (await (await page.request.get(api + 'statu
 // direct-mode instance shows connection info instead of a Game ID
 await page.selectOption('.topbar select', { label: 'Direct' });
 await dash.getByText('Direct Connect Mode').waitFor();
-ok('direct mode tip with port', (await dash.innerText()).includes('27025 UDP'));
+await dash.locator('dl.conn').waitFor();
+ok('direct mode shows the port', (await dash.locator('dl.conn').innerText()).includes('27025'));
 
 // language: dashboard texts follow
 await page.selectOption('.lang select', 'es');
