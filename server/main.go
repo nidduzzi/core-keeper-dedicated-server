@@ -239,6 +239,7 @@ func main() {
 	// Host information and game-file installation, usable before any instance exists
 	mux.HandleFunc("/api/system", handleSystem(*serverDir))
 	mux.HandleFunc("/api/game/install", handleGameInstall(globalConfigMgr))
+	connectionHandlers(mux, *dataDir, resolveRuntime)
 
 	// Finding existing worlds (user-triggered, read-only) and importing a chosen one
 	mux.HandleFunc("/api/saves/scan", func(w http.ResponseWriter, r *http.Request) {
