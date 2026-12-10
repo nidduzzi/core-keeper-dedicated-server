@@ -337,6 +337,18 @@ func (pm *ProcessManager) runSteamCmdUpdate(ctx context.Context, cfg ServerConfi
 		gameInstall.begin()
 		err = pm.runSteamCmdUpdateInner(ctx, cfg, steamUser, steamPass)
 	}
+	// After Steam publishes a new build, an old install can fail with "Access Denied" for the old manifest and
+	// "state is 0x6 after update job". Setting the old install record aside makes SteamCMD compare the files
+	// on disk with the new build instead, which only downloads what changed.
+	if err != nil && gameInstall.sawStaleManifest() {
+		if moved, merr := setAsideStaleManifest(cfg.ServerDir); merr != nil {
+			pm.BroadcastLog(fmt.Sprintf("[SteamCMD] Could not reset the install record: %v", merr))
+		} else if moved {
+			pm.BroadcastLog("[SteamCMD] The update was refused for the installed version. Resetting the install record and trying again (game files are kept)...")
+			gameInstall.begin()
+			err = pm.runSteamCmdUpdateInner(ctx, cfg, steamUser, steamPass)
+		}
+	}
 	detail := ""
 	if err != nil {
 		if logs := pm.GetLogs(); len(logs) > 0 {

@@ -1,6 +1,10 @@
 package main
 
-import "testing"
+import (
+	"os"
+	"path/filepath"
+	"testing"
+)
 
 func TestParseSteamProgress(t *testing.T) {
 	cases := []struct {
@@ -62,5 +66,46 @@ func TestSystemInfoModeAndGameFlag(t *testing.T) {
 	}
 	if info.CanDetectSaves != (info.Mode == "native") {
 		t.Errorf("canDetectSaves must follow mode: %+v", info)
+	}
+}
+
+func TestSawStaleManifest(t *testing.T) {
+	s := &installState{}
+	s.begin()
+	for _, l := range []string{"Update state (0x0) : Timed out waiting for update to start, bailing.", "Error! App '1963720' state is 0x6 after update job.", "Unloading Steam API...OK"} {
+		s.note(l)
+	}
+	if !s.sawStaleManifest() {
+		t.Fatal("the 0x6 failure should be recognised")
+	}
+	s.begin()
+	s.note("Success! App '1963720' fully installed.")
+	if s.sawStaleManifest() {
+		t.Fatal("a successful run is not a stale manifest")
+	}
+}
+
+func TestSetAsideStaleManifest(t *testing.T) {
+	dir := t.TempDir()
+	if moved, err := setAsideStaleManifest(dir); moved || err != nil {
+		t.Fatalf("nothing to move: %v %v", moved, err)
+	}
+	apps := filepath.Join(dir, "steamapps")
+	if err := os.MkdirAll(apps, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	m := filepath.Join(apps, "appmanifest_1963720.acf")
+	if err := os.WriteFile(m, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	moved, err := setAsideStaleManifest(dir)
+	if !moved || err != nil {
+		t.Fatalf("moved=%v err=%v", moved, err)
+	}
+	if _, err := os.Stat(m); !os.IsNotExist(err) {
+		t.Fatal("the manifest should be gone")
+	}
+	if b, err := os.ReadFile(m + ".stale"); err != nil || string(b) != "old" {
+		t.Fatalf("the old record should be kept: %v %q", err, b)
 	}
 }

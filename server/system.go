@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"os"
 	"path/filepath"
 	"regexp"
 	"runtime"
@@ -82,6 +83,35 @@ func (s *installState) note(line string) {
 	if len(s.tail) > 6 {
 		s.tail = s.tail[len(s.tail)-6:]
 	}
+}
+
+// sawStaleManifest reports whether SteamCMD gave up on updating an existing install ("state is 0x6 after
+// update job", or it never got the update to start), which is what a refused old manifest looks like.
+func (s *installState) sawStaleManifest() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, l := range s.tail {
+		if strings.Contains(l, "after update job") || strings.Contains(l, "Timed out waiting for update to start") {
+			return true
+		}
+	}
+	return false
+}
+
+// setAsideStaleManifest renames the game's appmanifest so SteamCMD treats the folder as a fresh install over
+// the existing files. The old record is kept next to it as .stale. It reports whether there was one to move.
+func setAsideStaleManifest(serverDir string) (bool, error) {
+	m := filepath.Join(serverDir, "steamapps", "appmanifest_1963720.acf")
+	if _, err := os.Stat(m); err != nil {
+		if os.IsNotExist(err) {
+			return false, nil
+		}
+		return false, err
+	}
+	if err := os.Rename(m, m+".stale"); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // sawBootstrapFailure reports whether the last SteamCMD run died during its own first-run update
