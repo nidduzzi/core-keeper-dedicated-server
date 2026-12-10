@@ -18,7 +18,7 @@ export default () => ({
   get noHosts() { return this.info !== null && !this.hasHosts; },
   get port() { return this.info ? String(this.info.port) : ''; },
   get hasPassword() { return !!(this.info && this.info.hasPassword); },
-  get password() { return this.info ? this.info.password : ''; },
+  get password() { return (this.info && this.info.password) || ''; },
   get shownPassword() { return this.reveal ? this.password : '\u2022'.repeat(Math.min(this.password.length, 12)); },
   get revealLabel() { return t(this.reveal ? 'uiHide' : 'uiShow'); },
   toggleReveal() { this.reveal = !this.reveal; },
